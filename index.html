@@ -1,0 +1,3772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DELKA-QUIZ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #020912;
+            --surface: #071525;
+            --surface2: #0b1e33;
+            --border: rgba(0,140,255,0.18);
+            --border-bright: rgba(0,180,255,0.5);
+            --accent: #00b4ff;
+            --accent2: #0066cc;
+            --gold: #f0c040;
+            --green: #00e890;
+            --red: #ff4466;
+            --text: #d0e8ff;
+            --text-muted: #5a7a99;
+            --radius: 20px;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,80,180,0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 80% 110%, rgba(0,40,120,0.12), transparent);
+            min-height: 100vh;
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* ===== ÉCRANS ===== */
+        .screen { display: none; width: 100%; max-width: 900px; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
+
+        /* ===== CARTE PRINCIPALE ===== */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 2.2rem;
+            box-shadow: 0 0 60px -20px rgba(0,100,220,0.3), 0 30px 50px -20px #000;
+        }
+
+        /* ===== LOGO ===== */
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, var(--accent) 60%, #0044aa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 3px;
+        }
+        .logo-sub { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 4px; text-transform: uppercase; margin-top: 2px; }
+
+        /* ===== FORM ===== */
+        .form-group { margin-bottom: 1.2rem; }
+        .form-label { display: block; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .form-input {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem 1.2rem;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,180,255,0.1); }
+        .form-input::placeholder { color: var(--text-muted); }
+
+        /* ===== BOUTONS ===== */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.85rem 2rem; border-radius: 50px; font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem; font-weight: 700; letter-spacing: 1px; cursor: pointer;
+            border: 1px solid transparent; transition: all 0.15s; text-transform: uppercase;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; border-color: var(--accent); box-shadow: 0 0 20px rgba(0,140,255,0.3); }
+        .btn-primary:hover { box-shadow: 0 0 30px rgba(0,180,255,0.5); transform: translateY(-1px); }
+        .btn-ghost { background: transparent; color: var(--accent); border-color: var(--border-bright); }
+        .btn-ghost:hover { background: rgba(0,180,255,0.08); }
+        .btn-danger { background: rgba(255,50,80,0.15); color: var(--red); border-color: rgba(255,50,80,0.4); }
+        .btn-danger:hover { background: rgba(255,50,80,0.25); }
+        .btn-gold { background: linear-gradient(135deg, #b07800, var(--gold)); color: #000; border-color: var(--gold); }
+        .btn:disabled { opacity: 0.3; pointer-events: none; }
+        .btn-full { width: 100%; }
+
+        /* ===== TABS AUTH ===== */
+        .auth-tabs { display: flex; gap: 0; margin-bottom: 2rem; background: var(--surface2); border-radius: 12px; padding: 4px; }
+        .auth-tab { flex:1; padding: 0.6rem; text-align:center; border-radius: 9px; cursor: pointer; font-weight: 600; letter-spacing: 1px; font-size: 0.9rem; transition: all 0.2s; color: var(--text-muted); }
+        .auth-tab.active { background: var(--accent2); color: #fff; box-shadow: 0 0 15px rgba(0,100,200,0.4); }
+
+        /* ===== ALERT ===== */
+        .alert { padding: 0.8rem 1.2rem; border-radius: 10px; font-size: 0.95rem; margin-bottom: 1rem; }
+        .alert-error { background: rgba(255,50,80,0.1); border: 1px solid rgba(255,50,80,0.3); color: #ff8899; }
+        .alert-success { background: rgba(0,200,120,0.1); border: 1px solid rgba(0,200,120,0.3); color: var(--green); }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 60px; padding: 0.7rem 1.5rem; margin-bottom: 1.5rem;
+            max-width: 900px; width: 100%;
+        }
+        .topbar-user { display: flex; align-items: center; gap: 0.8rem; }
+        .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent2), var(--accent)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; }
+        .topbar-actions { display: flex; gap: 0.6rem; }
+        .icon-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 0.4rem 0.9rem; border-radius: 30px; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-size: 0.85rem; font-weight: 600; transition: all 0.15s; }
+        .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ===== DOMAIN GRID ===== */
+        .domain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; margin: 1.2rem 0; }
+        .domain-btn {
+            background: var(--surface2); border: 1px solid var(--border);
+            color: var(--text); padding: 0.65rem 0.5rem; border-radius: 50px;
+            font-size: 0.8rem; font-weight: 600; cursor: pointer; text-transform: capitalize;
+            transition: all 0.12s; font-family: 'Rajdhani', sans-serif; letter-spacing: 0.5px;
+        }
+        .domain-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .domain-btn.selected { background: rgba(0,100,200,0.3); border-color: var(--accent); color: #fff; box-shadow: 0 0 15px rgba(0,140,255,0.25); }
+
+        /* ===== QUIZ ===== */
+        .quiz-header { display: flex; justify-content: space-between; background: var(--surface2); padding: 0.9rem 1.5rem; border-radius: 50px; border: 1px solid var(--border); margin-bottom: 1.5rem; font-weight: 600; }
+        .question-box { background: var(--surface2); border-radius: 20px; padding: 1.8rem; border: 1px solid var(--border); margin-bottom: 1.2rem; }
+        .question-text { font-size: 1.5rem; font-weight: 600; line-height: 1.35; margin-bottom: 1.4rem; }
+        .options { display: flex; flex-direction: column; gap: 0.8rem; }
+        .option {
+            background: var(--surface); padding: 0.95rem 1.5rem; border-radius: 50px;
+            border: 1px solid var(--border); cursor: pointer; font-size: 1.05rem;
+            font-family: 'Rajdhani', sans-serif; font-weight: 500; transition: all 0.1s;
+        }
+        .option:hover { border-color: var(--accent); background: rgba(0,100,200,0.1); }
+        .option.correct { background: rgba(0,200,120,0.15); border-color: var(--green); color: var(--green); }
+        .option.wrong { background: rgba(255,50,80,0.15); border-color: var(--red); color: var(--red); }
+        .option.disabled { pointer-events: none; }
+        .feedback { margin-top: 1rem; font-size: 1.2rem; font-weight: 600; min-height: 1.6rem; }
+        .quiz-footer { display: flex; justify-content: space-between; }
+
+        /* ===== END SCREEN ===== */
+        .result-card { background: var(--surface2); border-radius: 24px; padding: 2.5rem; border: 1px solid var(--border); text-align: center; }
+        .result-score-big { font-family: 'Orbitron', monospace; font-size: 3rem; font-weight: 900; margin: 0.8rem 0; }
+        .result-score-big.win { color: var(--gold); text-shadow: 0 0 30px rgba(240,192,64,0.5); }
+        .result-score-big.lose { color: var(--red); }
+        .result-actions { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+        /* ===== HISTORIQUE ===== */
+        .history-list { display: flex; flex-direction: column; gap: 0.7rem; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+        .history-list::-webkit-scrollbar { width: 4px; }
+        .history-list::-webkit-scrollbar-track { background: transparent; }
+        .history-list::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+        .history-item {
+            background: var(--surface2); border: 1px solid var(--border); border-radius: 14px;
+            padding: 1rem 1.3rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        .history-item .domain-tag { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .history-item .score-tag { font-family: 'Orbitron', monospace; font-size: 1.1rem; font-weight: 700; }
+        .score-tag.win { color: var(--gold); }
+        .score-tag.lose { color: var(--red); }
+        .history-item .date-tag { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* ===== RECORDS ===== */
+        .records-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; }
+        .record-card {
+            background: var(--surface2); border: 1px solid var(--border); border-radius: 16px;
+            padding: 1.2rem; text-align: center;
+        }
+        .record-card .rec-domain { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+        .record-card .rec-score { font-family: 'Orbitron', monospace; font-size: 1.6rem; font-weight: 900; color: var(--gold); }
+        .record-card .rec-date { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
+        .record-card.perfect { border-color: rgba(240,192,64,0.5); box-shadow: 0 0 20px rgba(240,192,64,0.12); }
+
+        /* ===== STATS GLOBALES ===== */
+        .stats-row { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .stat-box { flex:1; min-width: 110px; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; text-align: center; }
+        .stat-box .stat-val { font-family: 'Orbitron', monospace; font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+        .stat-box .stat-lbl { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.2rem; }
+
+        /* ===== SECTION TITLE ===== */
+        .section-title { font-family: 'Orbitron', monospace; font-size: 1rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+
+        /* ===== NAV TABS ===== */
+        .nav-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .nav-tab { padding: 0.5rem 1.2rem; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 0.85rem; letter-spacing: 1px; background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); transition: all 0.15s; font-family: 'Rajdhani', sans-serif; text-transform: uppercase; }
+        .nav-tab:hover { color: var(--text); border-color: var(--accent); }
+        .nav-tab.active { background: rgba(0,100,200,0.25); border-color: var(--accent); color: var(--accent); }
+
+        /* ===== LOADING ===== */
+        .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== DIVIDER ===== */
+        .divider { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar-wrap { background: var(--surface2); border-radius: 4px; height: 5px; margin-top: 4px; }
+        .progress-bar-fill { height: 5px; border-radius: 4px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.3s; }
+
+        .empty-state { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 1rem; }
+        .empty-state .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+        .badge { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 30px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; }
+        .badge-domain { background: rgba(0,100,200,0.2); border: 1px solid var(--border-bright); color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!--  TOP BAR (visible quand connecté)                           -->
+<!-- ============================================================ -->
+<div class="topbar" id="topbar" style="display:none;">
+    <div class="topbar-user">
+        <div class="avatar" id="avatarInitial">?</div>
+        <div>
+            <div style="font-weight:700; font-size:1rem;" id="topbarUsername">—</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);" id="topbarXP">0 parties</div>
+        </div>
+    </div>
+    <div class="topbar-actions" id="topbarActions">
+        <button class="icon-btn" onclick="showScreen('screenProfile')">📊 Profil</button>
+        <button class="icon-btn" onclick="logout()">🚪 Déco</button>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  ÉCRAN AUTH                                                  -->
+<!-- ============================================================ -->
+<div class="screen active" id="screenAuth">
+    <div class="card" style="max-width:440px; margin:0 auto;">
+        <div style="text-align:center; margin-bottom:2rem;">
+            <div class="logo">DELKA·QUIZ</div>
+            <div class="logo-sub">Teste tes connaissances</div>
+        </div>
+        <div class="auth-tabs">
+            <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">CONNEXION</div>
+            <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">INSCRIPTION</div>
+        </div>
+        <div id="authAlert"></div>
+
+        <!-- LOGIN -->
+        <div id="formLogin">
+            <div class="form-group">
+                <label class="form-label">Nom d'utilisateur</label>
+                <input class="form-input" id="loginUser" type="text" placeholder="Ton pseudo" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mot de passe</label>
+                <input class="form-input" id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <button class="btn btn-primary btn-full" id="btnLogin" onclick="doLogin()">
+                🔐 Se connecter
+            </button>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="formRegister" style="display:none;">
+            <div class="form-group">
+                <label class="form-label">Nom d'utilisateur</label>
+                <input class="form-input" id="regUser" type="text" placeholder="Choisis un pseudo" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mot de passe</label>
+                <input class="form-input" id="regPass" type="password" placeholder="Min. 4 caractères" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Confirmer le mot de passe</label>
+                <input class="form-input" id="regPass2" type="password" placeholder="Répète le mot de passe" autocomplete="new-password">
+            </div>
+            <button class="btn btn-primary btn-full" id="btnRegister" onclick="doRegister()">
+                🚀 Créer mon compte
+            </button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.8rem; margin-top:1.5rem;">
+            <hr style="flex:1; border:none; border-top:1px solid var(--border);">
+            <span style="color:var(--text-muted); font-size:0.8rem; white-space:nowrap;">ou</span>
+            <hr style="flex:1; border:none; border-top:1px solid var(--border);">
+        </div>
+        <button class="btn btn-ghost btn-full" style="margin-top:1rem;" onclick="playAsGuest()">
+            👤 Jouer en invité
+        </button>
+        <p style="text-align:center; color:var(--text-muted); font-size:0.75rem; margin-top:0.7rem; line-height:1.5;">
+            En mode invité, l'historique et les records ne sont <b>pas sauvegardés</b>.
+        </p>
+        <p style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-top:1.2rem; border-top:1px solid var(--border); padding-top:1rem;">
+            © 2026 Aaron SINGBO · Delka-Quiz
+        </p>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  ÉCRAN CHOIX DOMAINE                                        -->
+<!-- ============================================================ -->
+<div class="screen" id="screenDomain">
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <h2 style="font-family:'Orbitron',monospace; font-size:1.4rem;">🎯 Choisir un domaine</h2>
+            <span class="badge badge-domain" id="domainBadge">⚡ aucun</span>
+        </div>
+        <hr class="divider">
+        <div class="domain-grid" id="domainGrid"></div>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
+            <button class="btn btn-primary" onclick="startManche()">🚀 Lancer (10 questions)</button>
+            <button class="btn btn-ghost" onclick="pickRandom()">🎲 Domaine aléatoire</button>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.85rem; margin-top:1rem;">
+            💡 "Un peu de tout" pioche dans tous les domaines !
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  ÉCRAN QUIZ ACTIF                                           -->
+<!-- ============================================================ -->
+<div class="screen" id="screenQuiz">
+    <div class="card">
+        <div class="quiz-header">
+            <span id="progressQ">Q1/10</span>
+            <span id="scoreVal" style="font-family:'Orbitron',monospace; color:var(--gold);">🏆 0</span>
+            <span id="domainName" style="color:var(--accent); font-size:0.9rem; text-transform:uppercase; letter-spacing:1px;">—</span>
+        </div>
+        <div class="progress-bar-wrap" style="margin-bottom:1.2rem;">
+            <div class="progress-bar-fill" id="progressBar" style="width:10%"></div>
+        </div>
+        <div class="question-box">
+            <div class="question-text" id="questionText">...</div>
+            <div class="options" id="optionsBox"></div>
+            <div class="feedback" id="feedbackMsg"></div>
+        </div>
+        <div class="quiz-footer">
+            <button class="btn btn-danger" onclick="quitGame()">🚪 Abandonner</button>
+            <button class="btn btn-primary" id="nextBtn" disabled onclick="nextQuestion()">⏩ Suivant</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  ÉCRAN FIN MANCHE                                           -->
+<!-- ============================================================ -->
+<div class="screen" id="screenEnd">
+    <div class="card">
+        <div class="result-card">
+            <div style="font-size:3rem;" id="endEmoji">🏁</div>
+            <h2 style="font-family:'Orbitron',monospace; font-size:1.6rem; margin:0.5rem 0;" id="endTitle">Terminé</h2>
+            <div class="result-score-big" id="endScoreBig">0/100</div>
+            <div style="color:var(--text-muted); margin-bottom:0.5rem;" id="endDomain">—</div>
+            <div id="endNewRecord" style="display:none; background:rgba(240,192,64,0.1); border:1px solid rgba(240,192,64,0.4); border-radius:12px; padding:0.6rem 1.2rem; display:inline-block; color:var(--gold); font-weight:700; margin:0.5rem 0;">
+                ⭐ NOUVEAU RECORD sur ce domaine !
+            </div>
+            <div class="result-actions">
+                <button class="btn btn-primary" onclick="replayDomain()">🔄 Rejouer</button>
+                <button class="btn btn-ghost" onclick="showScreen('screenDomain')">🎯 Changer</button>
+                <button class="btn btn-ghost" id="btnEndProfile" onclick="showScreen('screenProfile')">📊 Mon profil</button>
+                <button class="btn btn-gold" id="btnEndCreateAccount" style="display:none;" onclick="logout()">✨ Créer un compte</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!--  ÉCRAN PROFIL / HISTORIQUE / RECORDS                        -->
+<!-- ============================================================ -->
+<div class="screen" id="screenProfile">
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+            <div>
+                <div class="logo" style="font-size:1.3rem;" id="profileUsername">—</div>
+                <div style="color:var(--text-muted); font-size:0.85rem; margin-top:2px;">Tableau de bord</div>
+            </div>
+            <button class="btn btn-ghost" onclick="showScreen('screenDomain')">🎮 Jouer</button>
+        </div>
+
+        <!-- Stats globales -->
+        <div class="stats-row" id="statsRow">
+            <div class="stat-box">
+                <div class="stat-val" id="statParties">0</div>
+                <div class="stat-lbl">Parties</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" id="statMoyen">0</div>
+                <div class="stat-lbl">Moy. /100</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" id="statMeilleur">0</div>
+                <div class="stat-lbl">Meilleur</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" id="statVictoires">0</div>
+                <div class="stat-lbl">Victoires</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchProfileTab('history')">📜 Historique</div>
+            <div class="nav-tab" onclick="switchProfileTab('records')">🏆 Records</div>
+        </div>
+
+        <!-- Historique -->
+        <div id="tabHistory">
+            <div class="section-title">Dernières parties</div>
+            <div class="history-list" id="historyList">
+                <div class="empty-state"><div class="icon">📭</div>Aucune partie jouée</div>
+            </div>
+        </div>
+
+        <!-- Records par domaine -->
+        <div id="tabRecords" style="display:none;">
+            <div class="section-title">Meilleur score par domaine</div>
+            <div class="records-grid" id="recordsGrid">
+                <div class="empty-state"><div class="icon">🏅</div>Aucun record encore</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+        const QUESTION_BANK = {};
+
+        // -------------------- 1. MÉDECINE --------------------
+        QUESTION_BANK.medecine = [
+            {q: "Quel est le plus petit os du corps humain ?", opts: [ "Marteau", "Enclume", "Étrier", "Stapes"], rep: "Étrier"},
+            {q: "Combien de lobes possède le poumon droit ?", opts: [ "2", "3", "4", "1"], rep: "3"},
+            {q: "Quelle hormone est produite par la glande pinéale ?", opts: ["Dopamine", "Mélatonine", "Sérotonine", "Adrénaline"], rep: "Mélatonine"},
+            {q: "Quel est le pH normal du sang humain ?", opts: ["7,35-7,45", "7,00-7,10", "7,50-7,60", "6,80-7,00"], rep: "7,35-7,45"},
+            {q: "Combien de vertèbres compose la colonne vertébrale ?", opts: ["33", "30", "36", "32"], rep: "33"},
+            {q: "Quel organe stocke la bile ?", opts: ["Vésicule biliaire", "Foie", "Pancréas", "Rate"], rep: "Vésicule biliaire"},
+            {q: "Quelle maladie est causée par un déficit en vitamine C ?", opts: ["Scorbut", "Rachitisme", "Béribéri", "Pellagre"], rep: "Scorbut"},
+            {q: "Combien de battements par minute pour un cœur au repos ?", opts: ["60-80", "40-50", "80-100", "100-120"], rep: "60-80"},
+            {q: "Quel est le rôle des plaquettes sanguines ?", opts: [ "Transport O2", "Coagulation","Défense", "Transport nutriments"], rep: "Coagulation"},
+            {q: "Où se situe le pancréas ?", opts: ["Sous le foie", "Derrière l'estomac", "Près du cœur", "Dans le bassin"], rep: "Derrière l'estomac"},
+            {q: "Quelle est la principale cause de la cirrhose ?", opts: ["Alcool", "Virus", "Obésité", "Médicaments"], rep: "Alcool"},
+            {q: "Combien de dents de sagesse peut-on avoir ?", opts: ["0-4", "4", "2", "3"], rep: "0-4"},
+            {q: "Quel examen visualise les vaisseaux ?", opts: [ "IRM", "Scanner", "Angiographie", "Échographie"], rep: "Angiographie"},
+            {q: "Quelle partie du cerveau contrôle l'équilibre ?", opts: ["Cervelet", "Cortex", "Hypothalamus", "Amygdale"], rep: "Cervelet"},
+            {q: "Nom scientifique de l'inflammation des articulations ?", opts: [ "Arthrose", "Ostéoporose", "Arthrite", "Tendinite"], rep: "Arthrite"},
+            {q: "Combien de paires de nerfs crâniens ?", opts: ["12", "10", "14", "8"], rep: "12"},
+            {q: "Quel organe produit l'EPO ?", opts: ["Rein", "Foie", "Moelle", "Rate"], rep: "Rein"},
+            {q: "Principale protéine du plasma ?", opts: ["Albumine", "Globuline", "Fibrinogène", "Hémoglobine"], rep: "Albumine"},
+            {q: "Quel virus cause la varicelle ?", opts: ["Herpès zoster", "Herpès simplex", "Grippe", "Rougeole"], rep: "Herpès zoster"},
+            {q: "Combien de groupes ABO ?", opts: ["4", "3", "5", "6"], rep: "4"},
+            {q: "Fonction de la thyroïde ?", opts: ["Insuline", "Filtrer sang", "Réguler métabolisme",  "Digérer"], rep: "Réguler métabolisme"},
+            {q: "Quel os protège le cœur ?", opts: ["Côtes", "Clavicule", "Omoplate", "Sternum"], rep: "Sternum"},
+            {q: "Durée d'une grossesse ?", opts: [ "36", "42", "38", "40 semaines"], rep: "40 semaines"},
+            {q: "Qu'est-ce qu'un myocyte ?", opts: ["Cellule musculaire", "Nerveuse", "Sanguine", "Osseuse"], rep: "Cellule musculaire"},
+            {q: "Maladie transmise par le moustique tigre ?", opts: ["Dengue", "Paludisme", "Chikungunya", "Toutes"], rep: "Toutes"},
+            {q: "Rôle de la lymphe ?", opts: ["Défense", "Transport O2", "Digestion", "Excrétion"], rep: "Défense"},
+            {q: "Paires de côtes ?", opts: ["12", "10", "11", "13"], rep: "12"},
+            {q: "Hormone du stress ?", opts: ["Adrénaline",  "Cortisol", "Noradrénaline", "ACTH"], rep: "Cortisol"},
+            {q: "Organe le plus lourd ?", opts: ["Peau", "Foie", "Cerveau", "Cœur"], rep: "Peau"},
+            {q: "Capacité moyenne de la vessie ?", opts: ["200-300", "600-800", "300-400", "400-600ml"], rep: "400-600ml"}
+        ];
+
+        // -------------------- 2. SPORT --------------------
+        QUESTION_BANK.sport = [
+            {q: "Quel pays a gagné la CDM 2018 ?", opts: ["France", "Croatie", "Belgique", "Angleterre"], rep: "France"},
+            {q: "Combien de joueurs au rugby à XV ?", opts: ["15", "13", "14", "16"], rep: "15"},
+            {q: "Record du monde 100m ?", opts: ["Usain Bolt", "Tyson Gay", "Asafa Powell", "Yohan Blake"], rep: "Usain Bolt"},
+            {q: "Pays hôte JO 2016 ?", opts: ["Brésil", "Chine", "UK", "Russie"], rep: "Brésil"},
+            {q: "Sets pour gagner un match de tennis en Grand Chelem ?", opts: ["3", "2", "4", "5"], rep: "3"},
+            {q: "Surnom de LeBron James ?", opts: ["King James", "LBJ", "LeBron", "James"], rep: "King James"},
+            {q: "Distance d'un marathon ?", opts: ["42,195 km", "42 km", "41,195", "43"], rep: "42,195 km"},
+            {q: "Cycliste aux 7 Tours de France ?", opts: ["Lance Armstrong", "Hinault", "Merckx", "Indurain"], rep: "Lance Armstrong"},
+            {q: "Sport de Lionel Messi ?", opts: ["Football", "Basket", "Tennis", "Rugby"], rep: "Football"},
+            {q: "Combien de joueurs au handball ?", opts: ["7", "6", "5", "8"], rep: "7"},
+            {q: "Nageur le plus médaillé ?", opts: ["Michael Phelps", "Spitz", "Thorpe", "Lochte"], rep: "Michael Phelps"},
+            {q: "Quadruple champion du monde foot ?", opts: ["Italie", "Allemagne", "Brésil", "Argentine"], rep: "Italie"},
+            {q: "Sport national du Canada ?", opts: ["Hockey", "Crosse", "Basket", "Foot"], rep: "Hockey"},
+            {q: "Points pour un essai ?", opts: ["5", "3", "4", "6"], rep: "5"},
+            {q: "Golfeur aux plus de majeurs ?", opts: ["Jack Nicklaus", "Tiger Woods", "Palmer", "Player"], rep: "Jack Nicklaus"},
+            {q: "Équipe NBA la plus titrée ?", opts: ["Celtics", "Lakers", "Bulls", "Warriors"], rep: "Celtics"},
+            {q: "Pays inventeur du judo ?", opts: ["Japon", "Chine", "Corée", "France"], rep: "Japon"},
+            {q: "Manches au baseball ?", opts: ["9", "7", "8", "10"], rep: "9"},
+            {q: "Skieuse aux plus de Coupes ?", opts: ["Mikaela Shiffrin", "Lindsey Vonn", "Stenmark", "Hirscher"], rep: "Mikaela Shiffrin"},
+            {q: "Poids ballon foot ?", opts: ["410-450g", "350-390", "450-500", "400-440"], rep: "410-450g"},
+            {q: "Première CDM ?", opts: ["Uruguay", "Brésil", "Argentine", "Italie"], rep: "Uruguay"},
+            {q: "Titres GC de Nadal ?", opts: ["22", "20", "21", "23"], rep: "22"},
+            {q: "Record saut perche ?", opts: ["6,21m", "6,16", "6,05", "6,10"], rep: "6,21m"},
+            {q: "Pays dominant handball ?", opts: [ "Danemark",  "France", "Espagne", "Croatie"], rep: "France"},
+            {q: "Longueur piscine olympique ?", opts: [ "25m", "33m", "100m", "50m"], rep: "50m"},
+            {q: "Surnom de Mike Tyson ?", opts: [ "Mike", "Iron Mike","Tyson", "Iron"], rep: "Iron Mike"},
+            {q: "Plus de médailles JO ?", opts: ["Russie", "Allemagne", "Chine", "USA"], rep: "USA"},
+            {q: "Joueurs water-polo ?", opts: ["7", "6", "5", "8"], rep: "7"},
+            {q: "Pilote F1 record titres ?", opts: [ "Schumacher", "Fangio", "Lewis Hamilton", "Prost"], rep: "Lewis Hamilton"},
+            {q: "Hauteur panier basket ?", opts: ["3,00", "3,05m", "3,10", "2,95"], rep: "3,05m"}
+        ];
+
+        // -------------------- 3. ANTIQUITÉ --------------------
+        QUESTION_BANK.antiquite = [
+            {q: "Quel peuple a inventé l'alphabet ?", opts: ["Phéniciens", "Grecs", "Romains", "Égyptiens"], rep: "Phéniciens"},
+            {q: "Dieu égyptien des morts ?", opts: ["Anubis", "Osiris", "Rê", "Thot"], rep: "Anubis"},
+            {q: "Fondation de Rome (légende) ?", opts: ["753 av.", "509 av.", "27 av.", "476 av."], rep: "753 av."},
+            {q: "Auteur de l'Iliade ?", opts: ["Homère", "Virgile", "Sophocle", "Euripide"], rep: "Homère"},
+            {q: "Maître d'Alexandre le Grand ?", opts: ["Aristote", "Platon", "Socrate", "Pythagore"], rep: "Aristote"},
+            {q: "Constructeurs de Machu Picchu ?", opts: ["Inca", "Aztèque", "Maya", "Olmèque"], rep: "Inca"},
+            {q: "Premier empereur de Chine ?", opts: ["Qin Shi Huang", "Han Wudi", "Tang", "Sun"], rep: "Qin Shi Huang"},
+            {q: "Défaite de Vercingétorix ?", opts: ["Alésia", "Gergovie", "Bibracte", "Carnutes"], rep: "Alésia"},
+            {q: "Durée des JO antiques ?", opts: ["5 jours", "3", "7", "10"], rep: "5 jours"},
+            {q: "Constructeurs des moai ?", opts: ["Rapanui", "Maoris", "Incas", "Polynésiens"], rep: "Rapanui"},
+            {q: "Dieu grec de la guerre ?", opts: ["Arès", "Athéna", "Zeus", "Hadès"], rep: "Arès"},
+            {q: "Reine d'Égypte célèbre ?", opts: ["Cléopâtre", "Néfertiti", "Hatchepsout", "Ramsès"], rep: "Cléopâtre"},
+            {q: "Bibliothèque d'Alexandrie ?", opts: ["Égypte", "Grèce", "Turquie", "Italie"], rep: "Égypte"},
+            {q: "Empereur ayant légalisé christianisme ?", opts: ["Constantin", "Théodose", "Justinien", "Hadrien"], rep: "Constantin"},
+            {q: "Civilisation du zéro ?", opts: ["Maya", "Indienne", "Chinoise", "Arabe"], rep: "Maya"},
+            {q: "Roi des dieux grecs ?", opts: ["Zeus", "Poséidon", "Hadès", "Apollon"], rep: "Zeus"},
+            {q: "Gladiateur révolté ?", opts: ["Spartacus", "Crixus", "Œnomaüs", "Castus"], rep: "Spartacus"},
+            {q: "Civilisation du cunéiforme ?", opts: ["Sumérienne", "Égyptienne", "Hittite", "Perse"], rep: "Sumérienne"},
+            {q: "Dernier pharaon ?", opts: ["Cléopâtre VII", "Ramsès III", "Toutânkhamon", "Akhenaton"], rep: "Cléopâtre VII"},
+            {q: "Cité de Carthage ?", opts: ["Tunisie", "Libye", "Algérie", "Maroc"], rep: "Tunisie"},
+            {q: "Inventeurs de la démocratie ?", opts: ["Grecs", "Romains", "Phéniciens", "Égyptiens"], rep: "Grecs"},
+            {q: "Dieu nordique du tonnerre ?", opts: ["Thor", "Odin", "Loki", "Freyr"], rep: "Thor"},
+            {q: "Plus ancienne civilisation mésoaméricaine ?", opts: ["Olmèque", "Maya", "Aztèque", "Toltèque"], rep: "Olmèque"},
+            {q: "Mur en Grande-Bretagne ?", opts: ["Hadrien", "Antonin", "Trajan", "Auguste"], rep: "Hadrien"},
+            {q: "Nécropole de Gizeh ?", opts: ["Égypte", "Soudan", "Éthiopie", "Libye"], rep: "Égypte"},
+            {q: "Dieu égyptien du savoir ?", opts: ["Thot", "Rê", "Osiris", "Horus"], rep: "Thot"},
+            {q: "Ville détruite par le Vésuve ?", opts: ["Pompéi", "Herculanum", "Naples", "Stabies"], rep: "Pompéi"},
+            {q: "Constructeurs de Persépolis ?", opts: ["Perse", "Grec", "Romain", "Babylonien"], rep: "Perse"},
+            {q: "Chef des Huns ?", opts: ["Attila", "Gengis Khan", "Batu", "Kubilai"], rep: "Attila"},
+            {q: "Calendrier de 365 jours ?", opts: ["Égyptienne", "Mayas", "Romaine", "Chinoise"], rep: "Égyptienne"}
+        ];
+
+        // -------------------- 4. DROIT --------------------
+        QUESTION_BANK.droit = [
+            {q: "Qu'est-ce que la Cour de cassation ?", opts: ["Juge du droit", "Juge du fait", "Constitutionnel", "Admin"], rep: "Juge du droit"},
+            {q: "Année du Code civil ?", opts: ["1804", "1789", "1815", "1799"], rep: "1804"},
+            {q: "Non bis in idem ?", opts: ["Pas deux fois", "Nul ignore loi", "Égalité", "Doute profite"], rep: "Pas deux fois"},
+            {q: "Âge majorité pénale ?", opts: ["18 ans", "16", "21", "13"], rep: "18 ans"},
+            {q: "Qu'est-ce qu'un délit ?", opts: ["Infraction <10 ans", "Crime", "Contravention", "Violation"], rep: "Infraction <10 ans"},
+            {q: "Rôle du Conseil constitutionnel ?", opts: ["Constitutionnalité", "Juge crimes", "Nomme ministres", "Budget"], rep: "Constitutionnalité"},
+            {q: "Chambres à la Cour de cassation ?", opts: ["6", "5", "7", "4"], rep: "6"},
+            {q: "Garde à vue ?", opts: ["Privation liberté", "Peine", "Mesure éducative", "Contrôle"], rep: "Privation liberté"},
+            {q: "Prescription crime ?", opts: ["20 ans", "10", "30", "15"], rep: "20 ans"},
+            {q: "Légalité des délits ?", opts: ["Pas de crime sans loi", "Rétroactif", "Juge crée loi", "Admin punit"], rep: "Pas de crime sans loi"},
+            {q: "Divorce consentement mutuel ?", opts: ["Accepté", "Faute", "Rupture", "Judiciaire"], rep: "Accepté"},
+            {q: "Nomme magistrats parquet ?", opts: ["Président", "Ministre", "Premier", "CSM"], rep: "Président"},
+            {q: "Droit de grâce ?", opts: ["Pardon", "Réduction", "Liberté", "Réhabilitation"], rep: "Pardon"},
+            {q: "Juges CEDH ?", opts: ["1 par État", "47", "20", "15"], rep: "1 par État"},
+            {q: "Contrat synallagmatique ?", opts: ["Obligations réciproques", "Unilatéral", "Réel", "Solennel"], rep: "Obligations réciproques"},
+            {q: "Âge mariage ?", opts: ["18 ans", "16", "15", "21"], rep: "18 ans"},
+            {q: "Secret professionnel ?", opts: ["Confidentialité", "Mentir", "Privilège", "Immunité"], rep: "Confidentialité"},
+            {q: "Juge le Président ?", opts: ["Haute Cour", "Cassation", "Conseil", "Assises"], rep: "Haute Cour"},
+            {q: "Loi rétroactive ?", opts: ["S'applique passé", "Futur", "Présent", "Toujours"], rep: "S'applique passé"},
+            {q: "Députés ?", opts: ["577", "500", "600", "348"], rep: "577"},
+            {q: "Référendum ?", opts: ["Vote direct", "Élus", "Consultation", "Élection"], rep: "Vote direct"},
+            {q: "Défenseur des droits ?", opts: ["Protège citoyens", "Gouvernement", "Juge", "Lois"], rep: "Protège citoyens"},
+            {q: "Contravention ?", opts: ["Infraction mineure", "Crime", "Délit", "Grave"], rep: "Infraction mineure"},
+            {q: "Niveaux de juridiction ?", opts: ["3", "2", "4", "1"], rep: "3"},
+            {q: "Présomption d'innocence ?", opts: ["Innocent jusqu'à preuve", "Coupable", "Silence", "Avocat"], rep: "Innocent jusqu'à preuve"},
+            {q: "Rôle du notaire ?", opts: ["Authentifie", "Juge", "Défend", "Propose lois"], rep: "Authentifie"},
+            {q: "CDI ?", opts: ["Sans durée", "Temporaire", "Stage", "Apprentissage"], rep: "Sans durée"},
+            {q: "Membres Conseil constitutionnel ?", opts: ["9", "7", "11", "13"], rep: "9"},
+            {q: "Extradition ?", opts: ["Livraison fugitif", "Expulsion", "Emprisonnement", "Libération"], rep: "Livraison fugitif"},
+            {q: "Symbole de la justice ?", opts: ["Balance, épée, glaive", "Balance", "Épée", "Glaive"], rep: "Balance, épée, glaive"}
+        ];
+
+        //---------------------5. SCIENCE---------------------//
+        QUESTION_BANK.science = [
+    {
+        q: "Quel est l'élément le plus abondant dans l'Univers ?",
+        opts: ["Hydrogène", "Hélium", "Oxygène", "Carbone"],
+        rep: "Hydrogène"
+    },
+    {
+        q: "Combien de planètes naines dans le système solaire ?",
+        opts: ["5", "3", "4", "6"],
+        rep: "5"
+    },
+    {
+        q: "Quelle est la vitesse de la lumière dans le vide ?",
+        opts: ["299 792 km/s", "300 000 km/s", "280 000 km/s", "310 000 km/s"],
+        rep: "299 792 km/s"
+    },
+    {
+        q: "Qui a découvert la pénicilline ?",
+        opts: ["Alexander Fleming", "Louis Pasteur", "Marie Curie", "Joseph Lister"],
+        rep: "Alexander Fleming"
+    },
+    {
+        q: "Quel est le point d'ébullition de l'eau ?",
+        opts: ["100°C", "90°C", "110°C", "120°C"],
+        rep: "100°C"
+    },
+    {
+        q: "Combien de chromosomes possède un humain ?",
+        opts: ["46", "44", "48", "42"],
+        rep: "46"
+    },
+    {
+        q: "Quelle planète est surnommée la planète rouge ?",
+        opts: ["Mars", "Vénus", "Jupiter", "Saturne"],
+        rep: "Mars"
+    },
+    {
+        q: "Quel est l'animal le plus rapide sur Terre ?",
+        opts: ["Guépard", "Faucon pèlerin", "Antilope", "Springbok"],
+        rep: "Guépard"
+    },
+    {
+        q: "Combien d'os dans le corps humain ?",
+        opts: ["206", "200", "210", "196"],
+        rep: "206"
+    },
+    {
+        q: "Quel gaz les plantes absorbent-elles pour la photosynthèse ?",
+        opts: ["CO2", "O2", "N2", "H2"],
+        rep: "CO2"
+    },
+    {
+        q: "Quelle est la formule chimique de l'eau ?",
+        opts: ["H2O", "CO2", "NaCl", "CH4"],
+        rep: "H2O"
+    },
+    {
+        q: "Quel est le métal le plus conducteur ?",
+        opts: ["Argent", "Cuivre", "Or", "Aluminium"],
+        rep: "Argent"
+    },
+    {
+        q: "Combien de satellites naturels possède Saturne ?",
+        opts: ["82", "67", "53", "79"],
+        rep: "82"
+    },
+    {
+        q: "Qui a proposé la théorie de l'évolution ?",
+        opts: ["Darwin", "Lamarck", "Wallace", "Mendel"],
+        rep: "Darwin"
+    },
+    {
+        q: "Quel est le plus grand organe du corps humain ?",
+        opts: ["Peau", "Foie", "Intestin", "Poumons"],
+        rep: "Peau"
+    },
+    {
+        q: "Quelle est la planète la plus proche du Soleil ?",
+        opts: ["Mercure", "Vénus", "Terre", "Mars"],
+        rep: "Mercure"
+    },
+    {
+        q: "Combien de dents un adulte possède-t-il ?",
+        opts: ["32", "28", "30", "34"],
+        rep: "32"
+    },
+    {
+        q: "Quel est le symbole chimique de l'or ?",
+        opts: ["Au", "Ag", "Fe", "Pb"],
+        rep: "Au"
+    },
+    {
+        q: "Quelle est la distance moyenne Terre-Lune ?",
+        opts: ["384 400 km", "400 000 km", "350 000 km", "420 000 km"],
+        rep: "384 400 km"
+    },
+    {
+        q: "Qui a découvert la radioactivité ?",
+        opts: ["Henri Becquerel", "Marie Curie", "Pierre Curie", "Ernest Rutherford"],
+        rep: "Henri Becquerel"
+    },
+    {
+        q: "Combien de temps met la Terre pour tourner autour du Soleil ?",
+        opts: ["365 jours", "366 jours", "364 jours", "365,25 jours"],
+        rep: "365,25 jours"
+    },
+    {
+        q: "Quel est l'oiseau le plus rapide en piqué ?",
+        opts: ["Faucon pèlerin", "Aigle royal", "Hirondelle", "Martin-pêcheur"],
+        rep: "Faucon pèlerin"
+    },
+    {
+        q: "Quelle est la température du noyau terrestre ?",
+        opts: ["5000-6000°C", "3000-4000°C", "6000-7000°C", "4000-5000°C"],
+        rep: "5000-6000°C"
+    },
+    {
+        q: "Quel est le plus grand désert chaud du monde ?",
+        opts: ["Sahara", "Gobi", "Kalahari", "Arabique"],
+        rep: "Sahara"
+    },
+    {
+        q: "Combien d'espèces d'insectes existe-t-il ?",
+        opts: ["Plus d'un million", "500 000", "2 millions", "750 000"],
+        rep: "Plus d'un million"
+    },
+    {
+        q: "Quel est le plus grand mammifère marin ?",
+        opts: ["Baleine bleue", "Rorqual commun", "Cachalot", "Orque"],
+        rep: "Baleine bleue"
+    },
+    {
+        q: "Quelle est la vitesse du son dans l'air ?",
+        opts: ["340 m/s", "300 m/s", "380 m/s", "400 m/s"],
+        rep: "340 m/s"
+    },
+    {
+        q: "Quel est l'élément chimique le plus léger ?",
+        opts: ["Hydrogène", "Hélium", "Lithium", "Carbone"],
+        rep: "Hydrogène"
+    },
+    {
+        q: "Combien de galaxies dans l'Univers observable ?",
+        opts: ["200 milliards", "100 milliards", "500 milliards", "1 trillion"],
+        rep: "200 milliards"
+    },
+    {
+        q: "Qui a inventé le premier microscope ?",
+        opts: ["Antoni van Leeuwenhoek", "Galilée", "Robert Hooke", "Zacharias Janssen"],
+        rep: "Zacharias Janssen"
+    }
+];
+
+// -------------------- 6. POLITIQUE --------------------
+    QUESTION_BANK.politique = [
+    {
+        q: "Qui est le président de la République française actuel (2024) ?",
+        opts: ["Emmanuel Macron", "François Hollande", "Nicolas Sarkozy", "Jacques Chirac"],
+        rep: "Emmanuel Macron"
+    },
+    {
+        q: "Combien de mandats présidentiels peut effectuer un président américain ?",
+        opts: ["2", "1", "3", "Illimité"],
+        rep: "2"
+    },
+    {
+        q: "Quel pays est une monarchie constitutionnelle ?",
+        opts: ["Royaume-Uni", "France", "Allemagne", "Italie"],
+        rep: "Royaume-Uni"
+    },
+    {
+        q: "Qui était la Première ministre du Royaume-Uni pendant le Brexit ?",
+        opts: ["Theresa May", "David Cameron", "Boris Johnson", "Tony Blair"],
+        rep: "Theresa May"
+    },
+    {
+        q: "En quelle année les femmes ont-elles obtenu le droit de vote en Suisse ?",
+        opts: ["1971", "1945", "1965", "1980"],
+        rep: "1971"
+    },
+    {
+        q: "Quel est le régime politique de la Chine ?",
+        opts: ["République populaire", "Démocratie", "Monarchie", "Fédération"],
+        rep: "République populaire"
+    },
+    {
+        q: "Qui a été le premier président de la Ve République ?",
+        opts: [ "Georges Pompidou", "Valéry Giscard d'Estaing", "Charles de Gaulle","François Mitterrand"],
+        rep: "Charles de Gaulle"
+    },
+    {
+        q: "Combien de partis politiques sont représentés à l'Assemblée nationale ?",
+        opts: ["2", "Plusieurs", "3", "4"],
+        rep: "Plusieurs"
+    },
+    {
+        q: "Qu'est-ce que l'abstention ?",
+        opts: ["Ne pas voter", "Voter blanc", "Voter nul", "Ne pas s'inscrire"],
+        rep: "Ne pas voter"
+    },
+    {
+        q: "Quel pays a le plus ancien parlement du monde ?",
+        opts: ["Islande", "Angleterre", "Suède", "Danemark"],
+        rep: "Islande"
+    },
+    {
+        q: "Qui est la chancelière allemande la plus célèbre ?",
+        opts: ["Helmut Kohl", "Gerhard Schröder", "Konrad Adenauer","Angela Merkel"],
+        rep: "Angela Merkel"
+    },
+    {
+        q: "Quel président américain a démissionné ?",
+        opts: ["Richard Nixon", "Bill Clinton", "Ronald Reagan", "Jimmy Carter"],
+        rep: "Richard Nixon"
+    },
+    {
+        q: "Qu'est-ce qu'une motion de censure ?",
+        opts: ["Renverser le gouvernement", "Dissoudre l'Assemblée", "Nommer un ministre", "Voter une loi"],
+        rep: "Renverser le gouvernement"
+    },
+    {
+        q: "Combien de sénateurs en France ?",
+        opts: ["348", "577", "500", "300"],
+        rep: "348"
+    },
+    {
+        q: "Quel pays est une théocratie ?",
+        opts: ["Iran", "Arabie saoudite", "Vatican", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Qui a été la première femme présidente de l'histoire ?",
+        opts: ["Isabel Perón", "Golda Meir", "Indira Gandhi", "Sirimavo Bandaranaike"],
+        rep: "Isabel Perón"
+    },
+    {
+        q: "Quel est le rôle du Premier ministre en France ?",
+        opts: ["Chef du gouvernement", "Chef de l'État", "Président de l'Assemblée", "Garde des Sceaux"],
+        rep: "Chef du gouvernement"
+    },
+    {
+        q: "En quelle année le mur de Berlin est-il tombé ?",
+        opts: ["1989", "1991", "1985", "1979"],
+        rep: "1989"
+    },
+    {
+        q: "Quel pays a instauré le premier le suffrage universel masculin ?",
+        opts: ["France", "États-Unis", "Royaume-Uni", "Suisse"],
+        rep: "France"
+    },
+    {
+        q: "Qu'est-ce que le quinquennat ?",
+        opts: ["Mandat de 5 ans", "Mandat de 7 ans", "Mandat de 4 ans", "Mandat de 6 ans"],
+        rep: "Mandat de 5 ans"
+    },
+    {
+        q: "Qui est le fondateur du Front National ?",
+        opts: ["Jean-Marie Le Pen", "Marine Le Pen", "Bruno Mégret", "Philippe de Villiers"],
+        rep: "Jean-Marie Le Pen"
+    },
+    {
+        q: "Combien de pays membres dans l'Union européenne ?",
+        opts: ["27", "25", "28", "30"],
+        rep: "27"
+    },
+    {
+        q: "Quel président français a institué le RMI ?",
+        opts: ["François Mitterrand", "Valéry Giscard d'Estaing", "Jacques Chirac", "Nicolas Sarkozy"],
+        rep: "François Mitterrand"
+    },
+    {
+        q: "Qu'est-ce que la cohabitation ?",
+        opts: ["Président et Premier ministre opposés", "Gouvernement d'union", "Coalition", "Accord parlementaire"],
+        rep: "Président et Premier ministre opposés"
+    },
+    {
+        q: "Quel pays a le plus grand nombre de partis politiques ?",
+        opts: ["Brésil", "Inde", "France", "États-Unis"],
+        rep: "Brésil"
+    },
+    {
+        q: "Qui a succédé à François Mitterrand ?",
+        opts: ["Jacques Chirac", "Valéry Giscard d'Estaing", "Nicolas Sarkozy", "François Hollande"],
+        rep: "Jacques Chirac"
+    },
+    {
+        q: "Qu'est-ce que le référendum d'initiative partagée ?",
+        opts: ["Référendum proposé par des parlementaires et citoyens", "Référendum présidentiel", "Vote des élus", "Consultation locale"],
+        rep: "Référendum proposé par des parlementaires et citoyens"
+    },
+    {
+        q: "Quel pays a été le premier à donner le droit de vote aux femmes ?",
+        opts: ["Nouvelle-Zélande", "Finlande", "Norvège", "États-Unis"],
+        rep: "Nouvelle-Zélande"
+    },
+    {
+        q: "Qui est l'actuel secrétaire général de l'ONU ?",
+        opts: ["António Guterres", "Ban Ki-moon", "Kofi Annan", "Boutros Boutros-Ghali"],
+        rep: "António Guterres"
+    },
+    {
+        q: "Quel pays a le plus ancien drapeau du monde ?",
+        opts: ["Danemark", "France", "Royaume-Uni", "Suède"],
+        rep: "Danemark"
+    }
+];
+
+// -------------------- 7. GÉOPOLITIQUE --------------------
+QUESTION_BANK.geopolitique = [
+    {
+        q: "Quel détroit sépare l'Asie de l'Amérique ?",
+        opts: ["Béring", "Gibraltar", "Malacca", "Hormuz"],
+        rep: "Béring"
+    },
+    {
+        q: "Combien de pays membres permanents au Conseil de sécurité de l'ONU ?",
+        opts: ["5", "6", "4", "7"],
+        rep: "5"
+    },
+    {
+        q: "Quel pays est surnommé 'l'Empire du Milieu' ?",
+        opts: ["Chine", "Japon", "Inde", "Perse"],
+        rep: "Chine"
+    },
+    {
+        q: "Où se trouve le siège de l'OTAN ?",
+        opts: ["Bruxelles", "Paris", "Londres", "Washington"],
+        rep: "Bruxelles"
+    },
+    {
+        q: "Quel pays africain n'a jamais été colonisé ?",
+        opts: ["Éthiopie", "Libéria", "Égypte", "Maroc"],
+        rep: "Éthiopie"
+    },
+    {
+        q: "Quel canal relie la Méditerranée à la mer Rouge ?",
+        opts: ["Suez", "Panama", "Corinthe", "Kiel"],
+        rep: "Suez"
+    },
+    {
+        q: "Combien de pays composent la péninsule arabique ?",
+        opts: ["9", "7", "8", "10"],
+        rep: "9"
+    },
+    {
+        q: "Quel territoire est revendiqué par le Maroc ?",
+        opts: ["Sahara occidental", "Ceuta", "Melilla", "Ifni"],
+        rep: "Sahara occidental"
+    },
+    {
+        q: "Quel pays a la plus longue frontière terrestre avec la Russie ?",
+        opts: ["Kazakhstan", "Chine", "Ukraine", "Mongolie"],
+        rep: "Kazakhstan"
+    },
+    {
+        q: "Où se trouve le Cachemire ?",
+        opts: ["Entre Inde et Pakistan", "Entre Chine et Russie", "Entre Iran et Irak", "Entre Turquie et Syrie"],
+        rep: "Entre Inde et Pakistan"
+    },
+    {
+        q: "Quel pays est le plus peuplé d'Afrique ?",
+        opts: ["Nigeria", "Éthiopie", "Égypte", "RDC"],
+        rep: "Nigeria"
+    },
+    {
+        q: "Quel est le seul pays d'Amérique du Sud sans accès à la mer ?",
+        opts: ["Bolivie", "Paraguay", "Uruguay", "Équateur"],
+        rep: "Bolivie"
+    },
+    {
+        q: "Combien de pays membres dans la Ligue arabe ?",
+        opts: ["22", "21", "23", "20"],
+        rep: "22"
+    },
+    {
+        q: "Quel détroit est stratégique pour le pétrole du Golfe ?",
+        opts: ["Ormuz", "Bab-el-Mandeb", "Bosphore", "Malacca"],
+        rep: "Ormuz"
+    },
+    {
+        q: "Quel pays a annexé la Crimée en 2014 ?",
+        opts: ["Russie", "Ukraine", "Turquie", "Pologne"],
+        rep: "Russie"
+    },
+    {
+        q: "Où se trouve la mer d'Azov ?",
+        opts: ["Entre Russie et Ukraine", "Entre Turquie et Grèce", "Entre Pologne et Allemagne", "Entre Iran et Azerbaïdjan"],
+        rep: "Entre Russie et Ukraine"
+    },
+    {
+        q: "Quel pays est parfois appelé 'l'île-continent' ?",
+        opts: ["Australie", "Groenland", "Madagascar", "Indonésie"],
+        rep: "Australie"
+    },
+    {
+        q: "Combien de pays traversent le fleuve Danube ?",
+        opts: ["10", "8", "12", "14"],
+        rep: "10"
+    },
+    {
+        q: "Quel est le plus petit pays d'Afrique ?",
+        opts: ["Seychelles", "Gambie", "Djibouti", "Eswatini"],
+        rep: "Seychelles"
+    },
+    {
+        q: "Quel pays a quitté l'OTAN en 1966 ?",
+        opts: ["France", "Grèce", "Turquie", "Portugal"],
+        rep: "France"
+    },
+    {
+        q: "Où se trouve le plateau du Golan ?",
+        opts: ["Israël/Syrie", "Turquie/Irak", "Inde/Pakistan", "Chine/Tibet"],
+        rep: "Israël/Syrie"
+    },
+    {
+        q: "Quel pays est le plus grand producteur de pétrole ?",
+        opts: ["États-Unis", "Arabie saoudite", "Russie", "Canada"],
+        rep: "États-Unis"
+    },
+    {
+        q: "Combien de langues officielles à l'ONU ?",
+        opts: ["6", "5", "7", "4"],
+        rep: "6"
+    },
+    {
+        q: "Quel pays possède le plus de bases militaires à l'étranger ?",
+        opts: ["États-Unis", "Russie", "Chine", "France"],
+        rep: "États-Unis"
+    },
+    {
+        q: "Quel est le seul pays enclavé en Asie du Sud-Est ?",
+        opts: ["Laos", "Cambodge", "Vietnam", "Thaïlande"],
+        rep: "Laos"
+    },
+    {
+        q: "Où se trouve la Transnistrie ?",
+        opts: ["Moldavie", "Ukraine", "Géorgie", "Azerbaïdjan"],
+        rep: "Moldavie"
+    },
+    {
+        q: "Quel pays contrôle le Groenland ?",
+        opts: ["Danemark", "Canada", "Norvège", "Islande"],
+        rep: "Danemark"
+    },
+    {
+        q: "Combien de pays membres dans l'Union africaine ?",
+        opts: ["55", "54", "53", "56"],
+        rep: "55"
+    },
+    {
+        q: "Quel conflit a opposé l'Argentine et le Royaume-Uni ?",
+        opts: ["Malouines", "Gibraltar", "Falkland", "Orcades"],
+        rep: "Malouines"
+    },
+    {
+        q: "Quel pays est surnommé 'le pays des mille lacs' ?",
+        opts: ["Finlande", "Suède", "Norvège", "Canada"],
+        rep: "Finlande"
+    }
+];
+
+// -------------------- 8. RELIGION --------------------
+QUESTION_BANK.religion = [
+    {
+        q: "Quel est le texte sacré de l'islam ?",
+        opts: ["Coran", "Bible", "Torah", "Védas"],
+        rep: "Coran"
+    },
+    {
+        q: "Combien y a-t-il de commandements dans la Bible ?",
+        opts: ["10", "12", "7", "15"],
+        rep: "10"
+    },
+    {
+        q: "Qui est le fondateur du bouddhisme ?",
+        opts: ["Bouddha", "Confucius", "Lao Tseu", "Mahavira"],
+        rep: "Bouddha"
+    },
+    {
+        q: "Quelle est la fête la plus importante pour les chrétiens ?",
+        opts: [ "Noël", "Pâques", "Pentecôte", "Ascension"],
+        rep: "Pâques"
+    },
+    {
+        q: "Dans quelle ville les musulmans font-ils le pèlerinage ?",
+        opts: ["La Mecque", "Médine", "Jérusalem", "Damas"],
+        rep: "La Mecque"
+    },
+    {
+        q: "Quel est le symbole du judaïsme ?",
+        opts: ["Étoile de David", "Croix", "Croissant", "Om"],
+        rep: "Étoile de David"
+    },
+    {
+        q: "Combien de piliers compte l'islam ?",
+        opts: ["5", "6", "4", "7"],
+        rep: "5"
+    },
+    {
+        q: "Qui a été le premier pape ?",
+        opts: ["Saint Pierre", "Saint Paul", "Saint Jean", "Saint André"],
+        rep: "Saint Pierre"
+    },
+    {
+        q: "Quel est le texte sacré de l'hindouisme ?",
+        opts: ["Védas", "Tripitaka", "Guru Granth Sahib", "Avesta"],
+        rep: "Védas"
+    },
+    {
+        q: "Que signifie 'Allah' en arabe ?",
+        opts: ["Dieu", "Le Messager", "Le Clément", "Le Créateur"],
+        rep: "Dieu"
+    },
+    {
+        q: "Quel prophète a reçu les Dix Commandements ?",
+        opts: ["Moïse", "Abraham", "Jésus", "Noé"],
+        rep: "Moïse"
+    },
+    {
+        q: "Quel est le jour sacré pour les juifs ?",
+        opts: ["Samedi", "Vendredi", "Dimanche", "Lundi"],
+        rep: "Samedi"
+    },
+    {
+        q: "Qu'est-ce que le Nirvana ?",
+        opts: ["Éveil spirituel", "Paradis", "Réincarnation", "Méditation"],
+        rep: "Éveil spirituel"
+    },
+    {
+        q: "Combien de chapitres (sourates) dans le Coran ?",
+        opts: ["114", "99", "120", "100"],
+        rep: "114"
+    },
+    {
+        q: "Quel est le principal signe distinctif des sikhs ?",
+        opts: ["Turban", "Barbe", "Poignard", "Bracelet"],
+        rep: "Turban"
+    },
+    {
+        q: "Qui est le messager de Dieu dans l'islam ?",
+        opts: ["Mahomet", "Jésus", "Moïse", "Abraham"],
+        rep: "Mahomet"
+    },
+    {
+        q: "Quel livre sacré est divisé en Ancien et Nouveau Testament ?",
+        opts: ["Bible", "Coran", "Torah", "Védas"],
+        rep: "Bible"
+    },
+    {
+        q: "Quelle est la langue liturgique de l'islam ?",
+        opts: ["Arabe", "Persan", "Turc", "Ourdou"],
+        rep: "Arabe"
+    },
+    {
+        q: "Combien de disciples Jésus avait-il ?",
+        opts: ["12", "10", "14", "13"],
+        rep: "12"
+    },
+    {
+        q: "Quel est le nom du jeûne musulman ?",
+        opts: ["Ramadan", "Achoura", "Mawlid", "Aïd"],
+        rep: "Ramadan"
+    },
+    {
+        q: "Quelle religion pratique la méditation zen ?",
+        opts: ["Bouddhisme", "Hindouisme", "Taoïsme", "Shintoïsme"],
+        rep: "Bouddhisme"
+    },
+    {
+        q: "Qui a été crucifié selon la foi chrétienne ?",
+        opts: ["Jésus", "Pierre", "Paul", "Jean"],
+        rep: "Jésus"
+    },
+    {
+        q: "Quel est le lieu le plus sacré du judaïsme ?",
+        opts: ["Mur des Lamentations", "Temple de Jérusalem", "Mont Sinaï", "Tombeau des Patriarches"],
+        rep: "Mur des Lamentations"
+    },
+    {
+        q: "Combien de fois par jour les musulmans prient-ils ?",
+        opts: ["5", "3", "4", "6"],
+        rep: "5"
+    },
+    {
+        q: "Quel est le symbole du christianisme ?",
+        opts: ["Croix", "Poisson", "Colombe", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Qui est le fondateur du protestantisme ?",
+        opts: ["Martin Luther", "Jean Calvin", "Ulrich Zwingli", "John Wyclif"],
+        rep: "Martin Luther"
+    },
+    {
+        q: "Quel est le livre sacré des sikhs ?",
+        opts: ["Guru Granth Sahib", "Védas", "Coran", "Bible"],
+        rep: "Guru Granth Sahib"
+    },
+    {
+        q: "Quelle fête juive dure huit jours ?",
+        opts: ["Hanoucca", "Pessa'h", "Yom Kippour", "Rosh Hashana"],
+        rep: "Hanoucca"
+    },
+    {
+        q: "Quel est le concept de réincarnation dans l'hindouisme ?",
+        opts: ["Samsara", "Karma", "Dharma", "Moksha"],
+        rep: "Samsara"
+    },
+    {
+        q: "Qui est le dieu suprême dans le shintoïsme ?",
+        opts: ["Amaterasu", "Izanagi", "Izanami", "Susanoo"],
+        rep: "Amaterasu"
+    }
+];
+
+// -------------------- 9. INFORMATIQUE --------------------
+QUESTION_BANK.informatique = [
+    {
+        q: "Que signifie CPU ?",
+        opts: ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Core Processing Unit"],
+        rep: "Central Processing Unit"
+    },
+    {
+        q: "Combien de bits dans un octet ?",
+        opts: ["8", "4", "16", "32"],
+        rep: "8"
+    },
+    {
+        q: "Quel langage est utilisé pour le web côté client ?",
+        opts: ["JavaScript", "Python", "Java", "C++"],
+        rep: "JavaScript"
+    },
+    {
+        q: "Que signifie HTTP ?",
+        opts: ["HyperText Transfer Protocol", "High Tech Transfer Program", "Hyper Transfer Text Protocol", "Home Tool Transfer Protocol"],
+        rep: "HyperText Transfer Protocol"
+    },
+    {
+        q: "Quel est le système d'exploitation de Google ?",
+        opts: ["Android", "Chrome OS", "Fuchsia", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "En quelle année a été créé Python ?",
+        opts: ["1991", "1985", "1995", "2000"],
+        rep: "1991"
+    },
+    {
+        q: "Que signifie RAM ?",
+        opts: ["Random Access Memory", "Read Access Memory", "Run All Memory", "Rapid Access Module"],
+        rep: "Random Access Memory"
+    },
+    {
+        q: "Qui a fondé Microsoft ?",
+        opts: ["Bill Gates", "Steve Jobs", "Mark Zuckerberg", "Larry Page"],
+        rep: "Bill Gates"
+    },
+    {
+        q: "Que signifie PDF ?",
+        opts: ["Portable Document Format", "Personal Data File", "Printable Document Format", "Public Display File"],
+        rep: "Portable Document Format"
+    },
+    {
+        q: "Quel est le réseau social au logo bleu ?",
+        opts: ["Facebook", "Twitter", "LinkedIn", "Snapchat"],
+        rep: "Facebook"
+    },
+    {
+        q: "Que signifie SSD ?",
+        opts: ["Solid State Drive", "Super Speed Disk", "System Storage Device", "Secure Soft Drive"],
+        rep: "Solid State Drive"
+    },
+    {
+        q: "Quel est le navigateur de Google ?",
+        opts: ["Chrome", "Firefox", "Safari", "Edge"],
+        rep: "Chrome"
+    },
+    {
+        q: "Qu'est-ce qu'un bug ?",
+        opts: ["Erreur", "Virus", "Mise à jour", "Mot de passe"],
+        rep: "Erreur"
+    },
+    {
+        q: "Que signifie Wi-Fi ?",
+        opts: ["Wireless Fidelity", "Wide Fidelity", "Wireless Fiber", "Wired Fiber"],
+        rep: "Wireless Fidelity"
+    },
+    {
+        q: "Qui est le père de l'informatique ?",
+        opts: ["Alan Turing", "Charles Babbage", "Ada Lovelace", "John von Neumann"],
+        rep: "Alan Turing"
+    },
+    {
+        q: "Que signifie BIOS ?",
+        opts: ["Basic Input Output System", "Binary Input Output System", "Basic Integrated Operating System", "Built-In Operating System"],
+        rep: "Basic Input Output System"
+    },
+    {
+        q: "Quel langage pour applications Android ?",
+        opts: ["Kotlin", "Swift", "C#", "Ruby"],
+        rep: "Kotlin"
+    },
+    {
+        q: "Qu'est-ce qu'un firewall ?",
+        opts: ["Système de sécurité", "Antivirus", "Navigateur", "Moteur de recherche"],
+        rep: "Système de sécurité"
+    },
+    {
+        q: "Qui a créé Java ?",
+        opts: ["Sun Microsystems", "Microsoft", "IBM", "Oracle"],
+        rep: "Sun Microsystems"
+    },
+    {
+        q: "Que signifie URL ?",
+        opts: ["Uniform Resource Locator", "Universal Resource Link", "Unique Resource Location", "Unified Response Language"],
+        rep: "Uniform Resource Locator"
+    },
+    {
+        q: "Quel OS est open source ?",
+        opts: ["Linux", "Windows", "macOS", "iOS"],
+        rep: "Linux"
+    },
+    {
+        q: "Qu'est-ce qu'un algorithme ?",
+        opts: ["Suite d'instructions", "Langage", "Composant", "Base de données"],
+        rep: "Suite d'instructions"
+    },
+    {
+        q: "Quel protocole pour les emails ?",
+        opts: ["SMTP", "HTTP", "FTP", "SSH"],
+        rep: "SMTP"
+    },
+    {
+        q: "Qui a créé Linux ?",
+        opts: ["Linus Torvalds", "Richard Stallman", "Bill Gates", "Steve Jobs"],
+        rep: "Linus Torvalds"
+    },
+    {
+        q: "Que signifie GPU ?",
+        opts: ["Graphics Processing Unit", "General Processing Unit", "Graphical Performance Unit", "Global Processing Utility"],
+        rep: "Graphics Processing Unit"
+    },
+    {
+        q: "Quel langage pour l'IA ?",
+        opts: ["Python", "Java", "C++", "JavaScript"],
+        rep: "Python"
+    },
+    {
+        q: "Qu'est-ce que le cloud ?",
+        opts: ["Services à distance", "Stockage local", "Réseau privé", "Ordinateur quantique"],
+        rep: "Services à distance"
+    },
+    {
+        q: "Année de création du Web ?",
+        opts: ["1989", "1991", "1985", "1995"],
+        rep: "1989"
+    },
+    {
+        q: "Que signifie DNS ?",
+        opts: ["Domain Name System", "Data Network Service", "Digital Name Server", "Dynamic Network System"],
+        rep: "Domain Name System"
+    },
+    {
+        q: "Quel est le premier langage de programmation ?",
+        opts: ["Fortran", "C", "Assembly", "Lisp"],
+        rep: "Fortran"
+    }
+];
+// -------------------- 10. PROGRAMMATION --------------------
+QUESTION_BANK.programation = [
+    {
+        q: "Que signifie HTML ?",
+        opts: ["HyperText Markup Language", "High Tech Multi Language", "Hyper Transfer Markup Language", "Home Tool Markup Language"],
+        rep: "HyperText Markup Language"
+    },
+    {
+        q: "Quel symbole pour un commentaire en Python ?",
+        opts: ["#", "//", "/*", "--"],
+        rep: "#"
+    },
+    {
+        q: "Que signifie CSS ?",
+        opts: ["Cascading Style Sheets", "Computer Style System", "Creative Style Syntax", "Central Style Sheet"],
+        rep: "Cascading Style Sheets"
+    },
+    {
+        q: "Qu'est-ce qu'une variable ?",
+        opts: ["Espace mémoire", "Constante", "Fonction", "Boucle"],
+        rep: "Espace mémoire"
+    },
+    {
+        q: "Que signifie SQL ?",
+        opts: ["Structured Query Language", "Simple Query Language", "Sequential Query Logic", "Standard Question Language"],
+        rep: "Structured Query Language"
+    },
+    {
+        q: "Qu'est-ce qu'une boucle 'for' ?",
+        opts: ["Structure de répétition", "Condition", "Variable", "Fonction"],
+        rep: "Structure de répétition"
+    },
+    {
+        q: "Que signifie IDE ?",
+        opts: ["Environnement de développement", "Interface externe", "Intégrateur de données", "Instruction de débogage"],
+        rep: "Environnement de développement"
+    },
+    {
+        q: "Qu'est-ce qu'un framework ?",
+        opts: ["Ensemble d'outils", "Langage", "Compilateur", "Serveur"],
+        rep: "Ensemble d'outils"
+    },
+    {
+        q: "Qui a créé le langage C ?",
+        opts: ["Dennis Ritchie", "Bjarne Stroustrup", "James Gosling", "Guido van Rossum"],
+        rep: "Dennis Ritchie"
+    },
+    {
+        q: "Que signifie POO ?",
+        opts: ["Programmation orientée objet", "Programmation ouverte", "Protocole objet", "Processus opérationnel"],
+        rep: "Programmation orientée objet"
+    },
+    {
+        q: "Qu'est-ce que Git ?",
+        opts: ["Gestion de versions", "Langage", "Serveur", "Base de données"],
+        rep: "Gestion de versions"
+    },
+    {
+        q: "Que signifie API ?",
+        opts: ["Interface de programmation", "Protocole avancé", "Application intégrée", "Processus automatisé"],
+        rep: "Interface de programmation"
+    },
+    {
+        q: "Qu'est-ce que React ?",
+        opts: ["Bibliothèque JavaScript", "Langage", "Base de données", "Serveur"],
+        rep: "Bibliothèque JavaScript"
+    },
+    {
+        q: "Que signifie JSON ?",
+        opts: ["JavaScript Object Notation", "Java Source Network", "JavaScript Oriented Navigation", "Java Output Notation"],
+        rep: "JavaScript Object Notation"
+    },
+    {
+        q: "Qu'est-ce que Node.js ?",
+        opts: ["JavaScript côté serveur", "Framework CSS", "Base de données", "Navigateur"],
+        rep: "JavaScript côté serveur"
+    },
+    {
+        q: "Que signifie PHP ?",
+        opts: ["Hypertext Preprocessor", "Personal Home Page", "Public Host Protocol", "Program Helper"],
+        rep: "Hypertext Preprocessor"
+    },
+    {
+        q: "Qu'est-ce qu'une classe ?",
+        opts: ["Modèle d'objet", "Fonction", "Variable", "Boucle"],
+        rep: "Modèle d'objet"
+    },
+    {
+        q: "Que signifie MVC ?",
+        opts: ["Modèle-Vue-Contrôleur", "Module-Variable-Console", "Main-View-Code", "Multi-View-Controller"],
+        rep: "Modèle-Vue-Contrôleur"
+    },
+    {
+        q: "Qu'est-ce que Django ?",
+        opts: ["Framework Python", "Framework JavaScript", "Base de données", "Serveur web"],
+        rep: "Framework Python"
+    },
+    {
+        q: "Que signifie CRUD ?",
+        opts: ["Create Read Update Delete", "Code Run Update Debug", "Créer Rechercher Utiliser Détruire", "Compile Run User Data"],
+        rep: "Create Read Update Delete"
+    },
+    {
+        q: "Qu'est-ce qu'un algorithme récursif ?",
+        opts: ["S'appelle lui-même", "Boucle infinie", "Fonction linéaire", "Structure itérative"],
+        rep: "S'appelle lui-même"
+    },
+    {
+        q: "Que signifie TypeScript ?",
+        opts: ["Superset typé de JavaScript", "Framework CSS", "Base de données", "Langage compilé"],
+        rep: "Superset typé de JavaScript"
+    },
+    {
+        q: "Qu'est-ce que Docker ?",
+        opts: ["Conteneurisation", "Virtualisation", "Base de données", "Framework"],
+        rep: "Conteneurisation"
+    },
+    {
+        q: "Que signifie NoSQL ?",
+        opts: ["Not Only SQL", "Non SQL", "New SQL", "Null SQL"],
+        rep: "Not Only SQL"
+    },
+    {
+        q: "Qu'est-ce que le pair programming ?",
+        opts: ["Deux développeurs", "Programmation en binôme", "Code review", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Que signifie REST ?",
+        opts: ["Architecture web", "Base de données", "Langage", "Framework"],
+        rep: "Architecture web"
+    },
+    {
+        q: "Qu'est-ce que Vue.js ?",
+        opts: ["Framework JavaScript", "Framework Python", "Base de données", "Serveur"],
+        rep: "Framework JavaScript"
+    },
+    {
+        q: "Que signifie AJAX ?",
+        opts: ["JavaScript asynchrone", "Langage", "Base de données", "Protocole"],
+        rep: "JavaScript asynchrone"
+    },
+    {
+        q: "Qu'est-ce que le débogage ?",
+        opts: ["Corriger des erreurs", "Écrire du code", "Compiler", "Optimiser"],
+        rep: "Corriger des erreurs"
+    },
+    {
+        q: "Que signifie front-end ?",
+        opts: ["Partie visible", "Serveur", "Base de données", "API"],
+        rep: "Partie visible"
+    }
+];
+
+// -------------------- 11. HISTOIRE --------------------
+QUESTION_BANK.histoire = [
+    {
+        q: "En quelle année la Révolution française a-t-elle commencé ?",
+        opts: ["1789", "1799", "1776", "1804"],
+        rep: "1789"
+    },
+    {
+        q: "Qui a été le premier empereur de Chine ?",
+        opts: ["Qin Shi Huang", "Han Wudi", "Tang Taizong", "Sun Yat-sen"],
+        rep: "Qin Shi Huang"
+    },
+    {
+        q: "Quel traité a mis fin à la Première Guerre mondiale ?",
+        opts: ["Versailles", "Vienne", "Westphalie", "Trianon"],
+        rep: "Versailles"
+    },
+    {
+        q: "En quelle année Christophe Colomb a-t-il découvert l'Amérique ?",
+        opts: ["1492", "1498", "1488", "1500"],
+        rep: "1492"
+    },
+    {
+        q: "Qui était le pharaon le plus célèbre d'Égypte ?",
+        opts: ["Ramsès II", "Toutânkhamon", "Akhenaton", "Cléopâtre"],
+        rep: "Ramsès II"
+    },
+    {
+        q: "Combien de temps a duré la guerre de Cent Ans ?",
+        opts: ["116 ans", "100 ans", "120 ans", "110 ans"],
+        rep: "116 ans"
+    },
+    {
+        q: "Quel président américain a aboli l'esclavage ?",
+        opts: ["Abraham Lincoln", "George Washington", "Thomas Jefferson", "Andrew Jackson"],
+        rep: "Abraham Lincoln"
+    },
+    {
+        q: "En quelle année le mur de Berlin est-il tombé ?",
+        opts: ["1989", "1991", "1985", "1979"],
+        rep: "1989"
+    },
+    {
+        q: "Quelle civilisation a construit Machu Picchu ?",
+        opts: ["Inca", "Aztèque", "Maya", "Olmèque"],
+        rep: "Inca"
+    },
+    {
+        q: "Qui a été le premier homme sur la Lune ?",
+        opts: ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarine", "Alan Shepard"],
+        rep: "Neil Armstrong"
+    },
+    {
+        q: "Quel traité a mis fin à la guerre de Sécession ?",
+        opts: ["Appomattox", "Versailles", "Gand", "Paris"],
+        rep: "Appomattox"
+    },
+    {
+        q: "En quelle année l'ONU a-t-elle été créée ?",
+        opts: ["1945", "1919", "1948", "1950"],
+        rep: "1945"
+    },
+    {
+        q: "Qui était le roi de France pendant la Révolution ?",
+        opts: ["Louis XVI", "Louis XIV", "Louis XV", "Louis XVIII"],
+        rep: "Louis XVI"
+    },
+    {
+        q: "Quel empire était dirigé par Soliman le Magnifique ?",
+        opts: ["Ottoman", "Romain", "Perse", "Mongol"],
+        rep: "Ottoman"
+    },
+    {
+        q: "En quelle année l'apartheid a-t-il pris fin en Afrique du Sud ?",
+        opts: ["1991", "1994", "1989", "1996"],
+        rep: "1991"
+    },
+    {
+        q: "Qui a peint la chapelle Sixtine ?",
+        opts: ["Michel-Ange", "Léonard de Vinci", "Raphaël", "Botticelli"],
+        rep: "Michel-Ange"
+    },
+    {
+        q: "Quel événement a déclenché la Première Guerre mondiale ?",
+        opts: ["Assassinat de François-Ferdinand", "Invasion de la Pologne", "Bataille de Verdun", "Traité de Versailles"],
+        rep: "Assassinat de François-Ferdinand"
+    },
+    {
+        q: "Quelle reine d'Égypte s'est suicidée ?",
+        opts: ["Cléopâtre", "Néfertiti", "Hatchepsout", "Ramsès"],
+        rep: "Cléopâtre"
+    },
+    {
+        q: "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
+        opts: ["1889", "1878", "1895", "1900"],
+        rep: "1889"
+    },
+    {
+        q: "Qui était le leader de la révolte des Spartacus ?",
+        opts: ["Spartacus", "Crixus", "Œnomaüs", "Castus"],
+        rep: "Spartacus"
+    },
+    {
+        q: "Quel traité a mis fin à la guerre de Trente Ans ?",
+        opts: ["Westphalie", "Utrecht", "Vienne", "Versailles"],
+        rep: "Westphalie"
+    },
+    {
+        q: "Quel président américain a été assassiné en 1963 ?",
+        opts: ["Kennedy", "Lincoln", "Roosevelt", "McKinley"],
+        rep: "Kennedy"
+    },
+    {
+        q: "En quelle année l'Islande a-t-elle obtenu son indépendance ?",
+        opts: ["1944", "1918", "1930", "1950"],
+        rep: "1944"
+    },
+    {
+        q: "Qui a été le premier président de la République française ?",
+        opts: ["Louis-Napoléon Bonaparte", "Adolphe Thiers", "Jules Grévy", "Patrice de Mac Mahon"],
+        rep: "Louis-Napoléon Bonaparte"
+    },
+    {
+        q: "Quel empereur romain a construit un mur en Bretagne ?",
+        opts: ["Hadrien", "Trajan", "Auguste", "Néron"],
+        rep: "Hadrien"
+    },
+    {
+        q: "En quelle année la peste noire a-t-elle frappé l'Europe ?",
+        opts: ["1347", "1350", "1337", "1325"],
+        rep: "1347"
+    },
+    {
+        q: "Qui a succédé à Louis XIV ?",
+        opts: ["Louis XV", "Louis XVI", "Philippe d'Orléans", "Louis XIII"],
+        rep: "Louis XV"
+    },
+    {
+        q: "Quel explorateur a découvert le détroit de Magellan ?",
+        opts: ["Magellan", "Christophe Colomb", "Vasco de Gama", "Jacques Cartier"],
+        rep: "Magellan"
+    },
+    {
+        q: "Combien de croisades ont eu lieu ?",
+        opts: ["8", "7", "9", "6"],
+        rep: "8"
+    },
+    {
+        q: "Qui a découvert le Nouveau Monde ?",
+        opts: ["Christophe Colomb", "Amerigo Vespucci", "Vasco de Gama", "Magellan"],
+        rep: "Christophe Colomb"
+    }
+];
+
+
+// -------------------- 12. MUSIQUE --------------------
+QUESTION_BANK.musique = [
+    {
+        q: "Quel groupe a chanté 'Bohemian Rhapsody' ?",
+        opts: ["Queen", "The Beatles", "Led Zeppelin", "Pink Floyd"],
+        rep: "Queen"
+    },
+    {
+        q: "Combien de notes compose une gamme classique ?",
+        opts: ["7", "5", "8", "6"],
+        rep: "7"
+    },
+    {
+        q: "Qui est surnommé 'le roi du rock' ?",
+        opts: ["Elvis Presley", "Johnny Hallyday", "Chuck Berry", "Little Richard"],
+        rep: "Elvis Presley"
+    },
+    {
+        q: "Quel instrument à cordes se joue avec un archet ?",
+        opts: ["Violon", "Guitare", "Harpe", "Piano"],
+        rep: "Violon"
+    },
+    {
+        q: "Quel compositeur est devenu sourd ?",
+        opts: ["Beethoven", "Mozart", "Bach", "Chopin"],
+        rep: "Beethoven"
+    },
+    {
+        q: "Combien de musiciens dans un quatuor à cordes ?",
+        opts: ["4", "3", "5", "6"],
+        rep: "4"
+    },
+    {
+        q: "Quelle chanteuse est connue comme la 'diva' de la pop ?",
+        opts: ["Mariah Carey", "Madonna", "Whitney Houston", "Céline Dion"],
+        rep: "Mariah Carey"
+    },
+    {
+        q: "Quel est le genre musical né à la Nouvelle-Orléans ?",
+        opts: ["Jazz", "Blues", "Rock", "Country"],
+        rep: "Jazz"
+    },
+    {
+        q: "Qui a composé la 'Symphonie du Nouveau Monde' ?",
+        opts: ["Dvořák", "Smetana", "Tchaïkovski", "Rimski-Korsakov"],
+        rep: "Dvořák"
+    },
+    {
+        q: "Quel chanteur français a interprété 'Je t'aime… moi non plus' ?",
+        opts: ["Serge Gainsbourg", "Jacques Brel", "Charles Aznavour", "Claude François"],
+        rep: "Serge Gainsbourg"
+    },
+    {
+        q: "Combien de cordes a une guitare classique ?",
+        opts: ["6", "4", "7", "5"],
+        rep: "6"
+    },
+    {
+        q: "Quel pays a inventé le tango ?",
+        opts: ["Argentine", "Espagne", "Brésil", "Italie"],
+        rep: "Argentine"
+    },
+    {
+        q: "Qui est l'artiste le plus vendu de tous les temps ?",
+        opts: ["The Beatles", "Michael Jackson", "Elvis Presley", "Madonna"],
+        rep: "The Beatles"
+    },
+    {
+        q: "Quel instrument est emblématique du jazz ?",
+        opts: ["Saxophone", "Piano", "Trompette", "Contrebasse"],
+        rep: "Saxophone"
+    },
+    {
+        q: "Quelle note est le 'do' dans la notation anglaise ?",
+        opts: ["C", "A", "G", "E"],
+        rep: "C"
+    },
+    {
+        q: "Quel compositeur a écrit 'Les Quatre Saisons' ?",
+        opts: ["Vivaldi", "Bach", "Mozart", "Haydn"],
+        rep: "Vivaldi"
+    },
+    {
+        q: "Combien de cordes a une harpe de concert ?",
+        opts: ["47", "40", "44", "50"],
+        rep: "47"
+    },
+    {
+        q: "Quel chanteur est surnommé 'The Boss' ?",
+        opts: ["Bruce Springsteen", "Jon Bon Jovi", "Bob Dylan", "Billy Joel"],
+        rep: "Bruce Springsteen"
+    },
+    {
+        q: "Quel instrument est utilisé dans le flamenco ?",
+        opts: ["Guitare", "Castagnettes", "Cajón", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Qui a composé 'La Mer' ?",
+        opts: ["Debussy", "Ravel", "Fauré", "Saint-Saëns"],
+        rep: "Debussy"
+    },
+    {
+        q: "Quel groupe a chanté 'Smells Like Teen Spirit' ?",
+        opts: ["Nirvana", "Pearl Jam", "Soundgarden", "Alice in Chains"],
+        rep: "Nirvana"
+    },
+    {
+        q: "Combien de symphonies a écrit Beethoven ?",
+        opts: ["9", "8", "10", "7"],
+        rep: "9"
+    },
+    {
+        q: "Quelle chanteuse est connue pour 'Respect' ?",
+        opts: ["Aretha Franklin", "Tina Turner", "Diana Ross", "Whitney Houston"],
+        rep: "Aretha Franklin"
+    },
+    {
+        q: "Quel est le premier instrument de musique ?",
+        opts: ["Flûte", "Tambour", "Lyres", "Cornemuse"],
+        rep: "Flûte"
+    },
+    {
+        q: "Qui a écrit l'opéra 'Carmen' ?",
+        opts: ["Bizet", "Verdi", "Puccini", "Mozart"],
+        rep: "Bizet"
+    },
+    {
+        q: "Quel pays a inventé le reggae ?",
+        opts: ["Jamaïque", "Cuba", "Brésil", "Trinité-et-Tobago"],
+        rep: "Jamaïque"
+    },
+    {
+        q: "Combien de touches a un piano classique ?",
+        opts: ["88", "85", "90", "92"],
+        rep: "88"
+    },
+    {
+        q: "Quel chanteur français a interprété 'Ne me quitte pas' ?",
+        opts: ["Jacques Brel", "Charles Aznavour", "Georges Brassens", "Léo Ferré"],
+        rep: "Jacques Brel"
+    },
+    {
+        q: "Quel groupe a sorti l'album 'Dark Side of the Moon' ?",
+        opts: ["Pink Floyd", "Led Zeppelin", "The Who", "Genesis"],
+        rep: "Pink Floyd"
+    },
+    {
+        q: "Quel est le genre musical de Miles Davis ?",
+        opts: ["Jazz", "Blues", "Rock", "Funk"],
+        rep: "Jazz"
+    }
+];
+
+// -------------------- 13. CUISINE --------------------
+
+QUESTION_BANK.cuisine = [
+    {
+        q: "Quel est l'ingrédient principal du guacamole ?",
+        opts: ["Avocat", "Tomate", "Oignon", "Citron"],
+        rep: "Avocat"
+    },
+    {
+        q: "D'où est originaire la sauce soja ?",
+        opts: ["Chine", "Japon", "Corée", "Thaïlande"],
+        rep: "Chine"
+    },
+    {
+        q: "Quelle pâte utilise-t-on pour les lasagnes ?",
+        opts: ["Pâte fraîche", "Pâte sèche", "Pâte brisée", "Pâte feuilletée"],
+        rep: "Pâte fraîche"
+    },
+    {
+        q: "Le bœuf bourguignon est originaire de quelle région ?",
+        opts: ["Bourgogne", "Normandie", "Provence", "Alsace"],
+        rep: "Bourgogne"
+    },
+    {
+        q: "Quel fromage utilise-t-on dans une fondue savoyarde ?",
+        opts: ["Beaufort", "Comté", "Reblochon", "Emmental"],
+        rep: "Beaufort"
+    },
+    {
+        q: "Qu'est-ce que le miso ?",
+        opts: ["Pâte de soja fermentée", "Soupe japonaise", "Algue séchée", "Épice coréenne"],
+        rep: "Pâte de soja fermentée"
+    },
+    {
+        q: "Combien d'œufs faut-il pour une meringue classique ?",
+        opts: ["3 blancs", "1 blanc", "5 blancs", "2 blancs"],
+        rep: "3 blancs"
+    },
+    {
+        q: "Quelle épice donne sa couleur jaune au curry ?",
+        opts: ["Curcuma", "Safran", "Cumin", "Gingembre"],
+        rep: "Curcuma"
+    },
+    {
+        q: "Le pastis est un apéritif à base de ?",
+        opts: ["Anis", "Réglisse", "Fenouil", "Menthe"],
+        rep: "Anis"
+    },
+    {
+        q: "Quelle est la température idéale d'un four à chaleur tournante pour une pâtisserie ?",
+        opts: ["160°C", "180°C", "200°C", "220°C"],
+        rep: "160°C"
+    },
+    {
+        q: "Qu'appelle-t-on 'mirepoix' en cuisine ?",
+        opts: ["Légumes coupés", "Sauce tomate", "Poêle en cuivre", "Couteau éminceur"],
+        rep: "Légumes coupés"
+    },
+    {
+        q: "Le wasabi est fabriqué à partir de ?",
+        opts: ["Racine", "Feuille", "Fleur", "Fruit"],
+        rep: "Racine"
+    },
+    {
+        q: "Quel pays consomme le plus de chocolat par habitant ?",
+        opts: ["Suisse", "Belgique", "France", "Allemagne"],
+        rep: "Suisse"
+    },
+    {
+        q: "La sauce béchamel est une sauce ?",
+        opts: ["Blanche", "Brune", "Rouge", "Verte"],
+        rep: "Blanche"
+    },
+    {
+        q: "Qu'est-ce qu'un 'sous-vide' en cuisine ?",
+        opts: ["Cuisson basse température", "Friture", "Grillade", "Fumaison"],
+        rep: "Cuisson basse température"
+    },
+    {
+        q: "Quel fromage entre dans la sauce alfredo ?",
+        opts: ["Parmesan", "Mozzarella", "Ricotta", "Gorgonzola"],
+        rep: "Parmesan"
+    },
+    {
+        q: "D'où est originaire le croissant ?",
+        opts: ["Autriche", "France", "Italie", "Turquie"],
+        rep: "Autriche"
+    },
+    {
+        q: "Quel est l'ingrédient de base du houmous ?",
+        opts: ["Pois chiches", "Lentilles", "Haricots blancs", "Fèves"],
+        rep: "Pois chiches"
+    },
+    {
+        q: "Quelle épice est extraite de l'écorce d'un arbre ?",
+        opts: ["Cannelle", "Muscade", "Gingembre", "Curcuma"],
+        rep: "Cannelle"
+    },
+    {
+        q: "Dans quelle ville française est né le cassoulet ?",
+        opts: ["Castelnaudary", "Toulouse", "Carcassonne", "Montauban"],
+        rep: "Castelnaudary"
+    },
+    {
+        q: "Quel poisson est utilisé dans la bouillabaisse ?",
+        opts: ["Rascasse", "Cabillaud", "Saumon", "Thon"],
+        rep: "Rascasse"
+    },
+    {
+        q: "Qu'est-ce que le 'yuzu' ?",
+        opts: ["Agrume japonais", "Algue", "Épice coréenne", "Thé vert"],
+        rep: "Agrume japonais"
+    },
+    {
+        q: "Combien de fourchettes compte le guide Michelin ?",
+        opts: ["4", "3", "2", "5"],
+        rep: "4"
+    },
+    {
+        q: "Quelle est la matière première du saké ?",
+        opts: ["Riz", "Orge", "Blé", "Millet"],
+        rep: "Riz"
+    },
+    {
+        q: "Qui a inventé la pâte à tartiner Nutella ?",
+        opts: ["Ferrero", "Nestlé", "Lindt", "Suchard"],
+        rep: "Ferrero"
+    },
+    {
+        q: "Quel est le nom du couteau polyvalent du chef ?",
+        opts: ["Couteau de chef", "Santoku", "Office", "Éminceur"],
+        rep: "Couteau de chef"
+    },
+    {
+        q: "D'où vient le champagne ?",
+        opts: ["Champagne", "Bourgogne", "Alsace", "Loire"],
+        rep: "Champagne"
+    },
+    {
+        q: "Quelle est la couleur du pastis ?",
+        opts: ["Jaune", "Blanc", "Vert", "Ambré"],
+        rep: "Jaune"
+    },
+    {
+        q: "Quel fruit sec entre dans le pesto ?",
+        opts: ["Pignon", "Noix", "Amande", "Noisette"],
+        rep: "Pignon"
+    },
+    {
+        q: "Quelle technique de cuisson signifie 'saisir à feu vif' ?",
+        opts: ["Sauter", "Braiser", "Pocher", "Étuver"],
+        rep: "Sauter"
+    }
+];
+
+// -------------------- 14. LITTÉRATURE --------------------
+QUESTION_BANK.litterature = [
+    {
+        q: "Qui a écrit 'Les Misérables' ?",
+        opts: ["Victor Hugo", "Émile Zola", "Gustave Flaubert", "Alexandre Dumas"],
+        rep: "Victor Hugo"
+    },
+    {
+        q: "Quel est le premier livre de Harry Potter ?",
+        opts: ["Harry Potter à l'école des sorciers", "Harry Potter et la chambre des secrets", "Harry Potter et le prisonnier d'Azkaban", "Harry Potter et la coupe de feu"],
+        rep: "Harry Potter à l'école des sorciers"
+    },
+    {
+        q: "Qui a écrit '1984' ?",
+        opts: ["George Orwell", "Aldous Huxley", "Ray Bradbury", "H.G. Wells"],
+        rep: "George Orwell"
+    },
+    {
+        q: "Quel est le nom du détective créé par Agatha Christie ?",
+        opts: ["Hercule Poirot", "Sherlock Holmes", "Maigret", "Philip Marlowe"],
+        rep: "Hercule Poirot"
+    },
+    {
+        q: "Combien de tomes compte 'À la recherche du temps perdu' ?",
+        opts: ["7", "5", "6", "8"],
+        rep: "7"
+    },
+    {
+        q: "Qui a écrit 'Le Petit Prince' ?",
+        opts: ["Antoine de Saint-Exupéry", "Jean de La Fontaine", "Charles Perrault", "Marcel Pagnol"],
+        rep: "Antoine de Saint-Exupéry"
+    },
+    {
+        q: "Quel poète a écrit 'Demain, dès l'aube' ?",
+        opts: ["Victor Hugo", "Charles Baudelaire", "Arthur Rimbaud", "Paul Verlaine"],
+        rep: "Victor Hugo"
+    },
+    {
+        q: "Quel est le genre de 'Dracula' ?",
+        opts: ["Gothique", "Science-fiction", "Policier", "Aventure"],
+        rep: "Gothique"
+    },
+    {
+        q: "Qui a reçu le prix Nobel de littérature en 2014 ?",
+        opts: ["Patrick Modiano", "Jean-Marie Gustave Le Clézio", "Mario Vargas Llosa", "Bob Dylan"],
+        rep: "Patrick Modiano"
+    },
+    {
+        q: "Dans 'Germinal', quel est le nom du héros ?",
+        opts: ["Étienne Lantier", "Jacques Lantier", "Claude Lantier", "Jean Valjean"],
+        rep: "Étienne Lantier"
+    },
+    {
+        q: "Qui a écrit 'L'Étranger' ?",
+        opts: ["Albert Camus", "Jean-Paul Sartre", "Simone de Beauvoir", "André Gide"],
+        rep: "Albert Camus"
+    },
+    {
+        q: "Quel animal est le narrateur de 'La Ferme des animaux' ?",
+        opts: ["Cochon", "Cheval", "Âne", "Chien"],
+        rep: "Cochon"
+    },
+    {
+        q: "Quelle œuvre commence par 'Longtemps, je me suis couché de bonne heure' ?",
+        opts: ["Du côté de chez Swann", "Le Rouge et le Noir", "Madame Bovary", "Voyage au bout de la nuit"],
+        rep: "Du côté de chez Swann"
+    },
+    {
+        q: "Qui a créé Rouletabille ?",
+        opts: ["Gaston Leroux", "Maurice Leblanc", "Georges Simenon", "Pierre Souvestre"],
+        rep: "Gaston Leroux"
+    },
+    {
+        q: "Combien de sonnets dans 'Les Fleurs du mal' ?",
+        opts: ["151", "126", "100", "85"],
+        rep: "151"
+    },
+    {
+        q: "Qui a écrit 'Notre-Dame de Paris' ?",
+        opts: ["Victor Hugo", "Alexandre Dumas", "Gustave Flaubert", "Émile Zola"],
+        rep: "Victor Hugo"
+    },
+    {
+        q: "Dans 'Le Petit Prince', quelle fleur le prince aime-t-il ?",
+        opts: ["Rose", "Tulipe", "Marguerite", "Lys"],
+        rep: "Rose"
+    },
+    {
+        q: "Quel est le nom du mousquetaire le plus âgé ?",
+        opts: ["Athos", "Porthos", "Aramis", "D'Artagnan"],
+        rep: "Athos"
+    },
+    {
+        q: "Qui a écrit 'Voyage au centre de la Terre' ?",
+        opts: ["Jules Verne", "H.G. Wells", "Edgar Allan Poe", "Arthur Conan Doyle"],
+        rep: "Jules Verne"
+    },
+    {
+        q: "Quel animal est le compagnon de Don Quichotte ?",
+        opts: ["Rossinante", "Babieca", "Bucéphale", "Jolly Jumper"],
+        rep: "Rossinante"
+    },
+    {
+        q: "Qui a écrit 'Les Trois Mousquetaires' ?",
+        opts: ["Alexandre Dumas", "Victor Hugo", "Honoré de Balzac", "Stendhal"],
+        rep: "Alexandre Dumas"
+    },
+    {
+        q: "Qui a écrit 'Candide' ?",
+        opts: ["Voltaire", "Rousseau", "Montesquieu", "Diderot"],
+        rep: "Voltaire"
+    },
+    {
+        q: "Dans quelle ville se déroule 'Le Comte de Monte-Cristo' ?",
+        opts: ["Marseille", "Paris", "Lyon", "Bordeaux"],
+        rep: "Marseille"
+    },
+    {
+        q: "Quel écrivain est connu pour sa 'Recherche' ?",
+        opts: ["Marcel Proust", "André Gide", "Albert Camus", "Jean-Paul Sartre"],
+        rep: "Marcel Proust"
+    },
+    {
+        q: "Qui a écrit 'La Ferme des animaux' ?",
+        opts: ["George Orwell", "Aldous Huxley", "Ray Bradbury", "John Steinbeck"],
+        rep: "George Orwell"
+    },
+    {
+        q: "Quel poète a écrit 'Le Lac' ?",
+        opts: ["Alphonse de Lamartine", "Victor Hugo", "Charles Baudelaire", "Arthur Rimbaud"],
+        rep: "Alphonse de Lamartine"
+    },
+    {
+        q: "Combien de chapitres dans 'Le Rouge et le Noir' ?",
+        opts: ["75", "60", "80", "70"],
+        rep: "75"
+    },
+    {
+        q: "Qui a créé Jean Valjean ?",
+        opts: ["Victor Hugo", "Émile Zola", "Gustave Flaubert", "Honoré de Balzac"],
+        rep: "Victor Hugo"
+    },
+    {
+        q: "Qui a écrit 'Madame Bovary' ?",
+        opts: ["Gustave Flaubert", "Stendhal", "Balzac", "Zola"],
+        rep: "Gustave Flaubert"
+    },
+    {
+        q: "Quel est le premier roman de la littérature française ?",
+        opts: ["La Princesse de Clèves", "Gargantua", "Le Roman de la Rose", "Tristan et Iseult"],
+        rep: "La Princesse de Clèves"
+    }
+];
+
+//  -------------------- 15. FAUNE --------------------
+
+QUESTION_BANK.faune = [
+    {
+        q: "Quel est l'animal terrestre le plus rapide ?",
+        opts: ["Guépard", "Lion", "Antilope", "Springbok"],
+        rep: "Guépard"
+    },
+    {
+        q: "Combien de cœurs a une pieuvre ?",
+        opts: ["3", "1", "2", "4"],
+        rep: "3"
+    },
+    {
+        q: "Quel oiseau est le symbole de la paix ?",
+        opts: ["Colombe", "Hirondelle", "Mouette", "Cigogne"],
+        rep: "Colombe"
+    },
+    {
+        q: "Combien de temps vit une tortue des Galápagos ?",
+        opts: ["Plus de 100 ans", "50 ans", "30 ans", "80 ans"],
+        rep: "Plus de 100 ans"
+    },
+    {
+        q: "Quel mammifère pond des œufs ?",
+        opts: ["Ornithorynque", "Kangourou", "Panda", "Paresseux"],
+        rep: "Ornithorynque"
+    },
+    {
+        q: "Quel est le plus grand animal du monde ?",
+        opts: ["Baleine bleue", "Éléphant d'Afrique", "Requin baleine", "Calmar géant"],
+        rep: "Baleine bleue"
+    },
+    {
+        q: "Combien de pattes a une araignée ?",
+        opts: ["8", "6", "10", "4"],
+        rep: "8"
+    },
+    {
+        q: "Quel animal change de couleur ?",
+        opts: ["Caméléon", "Pieuvre", "Seiche", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Quel est le seul mammifère volant ?",
+        opts: ["Chauve-souris", "Écureuil volant", "Galéopithèque", "Colugo"],
+        rep: "Chauve-souris"
+    },
+    {
+        q: "Quel animal a le plus gros cerveau ?",
+        opts: ["Cachalot", "Éléphant", "Dauphin", "Homme"],
+        rep: "Cachalot"
+    },
+    {
+        q: "Combien d'estomacs a une vache ?",
+        opts: ["4", "3", "2", "1"],
+        rep: "4"
+    },
+    {
+        q: "Quel oiseau ne peut pas voler ?",
+        opts: ["Autruche", "Manchot", "Kiwi", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Quel est le plus grand félin ?",
+        opts: ["Tigre", "Lion", "Jaguar", "Léopard"],
+        rep: "Tigre"
+    },
+    {
+        q: "Combien de dents a un escargot ?",
+        opts: ["25 000", "1 000", "5 000", "10 000"],
+        rep: "25 000"
+    },
+    {
+        q: "Quel animal dort debout ?",
+        opts: ["Cheval", "Girafe", "Éléphant", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Quel oiseau vole à reculons ?",
+        opts: ["Colibri", "Aigle", "Perroquet", "Hirondelle"],
+        rep: "Colibri"
+    },
+    {
+        q: "Quel animal a le sang bleu ?",
+        opts: ["Limule", "Pieuvre", "Seiche", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Quel animal ne peut pas sauter ?",
+        opts: ["Éléphant", "Kangourou", "Lion", "Girafe"],
+        rep: "Éléphant"
+    },
+    {
+        q: "Combien de paupières a un chameau ?",
+        opts: ["3", "2", "1", "4"],
+        rep: "3"
+    },
+    {
+        q: "Quel reptile vit en Antarctique ?",
+        opts: ["Aucun", "Serpent", "Lézard", "Tortue"],
+        rep: "Aucun"
+    },
+    {
+        q: "Quel animal vit le plus longtemps ?",
+        opts: ["Requin du Groenland", "Tortue", "Baleine", "Éléphant"],
+        rep: "Requin du Groenland"
+    },
+    {
+        q: "Combien de doigts a un koala ?",
+        opts: ["6", "4", "5", "8"],
+        rep: "6"
+    },
+    {
+        q: "Quel oiseau tourne la tête à 270 degrés ?",
+        opts: ["Hibou", "Aigle", "Faucon", "Corbeau"],
+        rep: "Hibou"
+    },
+    {
+        q: "Quel animal a le plus petit cœur ?",
+        opts: ["Girafe", "Baleine", "Éléphant", "Autruche"],
+        rep: "Girafe"
+    },
+    {
+        q: "Combien d'estomacs a un ver de terre ?",
+        opts: ["5", "1", "3", "2"],
+        rep: "5"
+    },
+    {
+        q: "Quel poisson change de sexe ?",
+        opts: ["Poisson-clown", "Requin", "Thon", "Saumon"],
+        rep: "Poisson-clown"
+    },
+    {
+        q: "Quel est le plus petit mammifère ?",
+        opts: ["Chauve-souris bourdon", "Musaraigne", "Souris", "Campagnol"],
+        rep: "Chauve-souris bourdon"
+    },
+    {
+        q: "Combien de temps dort un paresseux ?",
+        opts: ["15-20h", "5-8h", "10-12h", "20-23h"],
+        rep: "15-20h"
+    },
+    {
+        q: "Quel animal a trois cœurs ?",
+        opts: ["Pieuvre", "Calmar", "Seiche", "Tous les trois"],
+        rep: "Tous les trois"
+    },
+    {
+        q: "Quel est l'animal le plus venimeux ?",
+        opts: ["Méduse-boîte", "Serpent taïpan", "Dendrobate", "Scorpion"],
+        rep: "Méduse-boîte"
+    }
+];
+
+// -------------------- 16. FLORE --------------------
+QUESTION_BANK.flore = [
+    {
+        q: "Quel est l'arbre le plus haut du monde ?",
+        opts: ["Séquoia", "Baobab", "Eucalyptus", "Pin"],
+        rep: "Séquoia"
+    },
+    {
+        q: "Combien de temps vit un olivier ?",
+        opts: ["Plusieurs siècles", "50 ans", "100 ans", "200 ans"],
+        rep: "Plusieurs siècles"
+    },
+    {
+        q: "Quelle fleur est le symbole de l'amour ?",
+        opts: ["Rose", "Tulipe", "Lys", "Violette"],
+        rep: "Rose"
+    },
+    {
+        q: "Quel est le fruit du chêne ?",
+        opts: ["Gland", "Faine", "Marron", "Noisette"],
+        rep: "Gland"
+    },
+    {
+        q: "Quelle plante produit le sirop d'érable ?",
+        opts: ["Érable", "Bouleau", "Pin", "Chêne"],
+        rep: "Érable"
+    },
+    {
+        q: "Quel est le plus petit arbre du monde ?",
+        opts: ["Saule nain", "Bonsaï", "If", "Genévrier"],
+        rep: "Saule nain"
+    },
+    {
+        q: "Quelle fleur suit le soleil ?",
+        opts: ["Tournesol", "Marguerite", "Pissenlit", "Coquelicot"],
+        rep: "Tournesol"
+    },
+    {
+        q: "Combien d'espèces de plantes sur Terre ?",
+        opts: ["400 000", "200 000", "600 000", "1 million"],
+        rep: "400 000"
+    },
+    {
+        q: "Quel arbre produit des truffes ?",
+        opts: ["Chêne", "Noyer", "Châtaignier", "Hêtre"],
+        rep: "Chêne"
+    },
+    {
+        q: "Quelle plante pousse le plus vite ?",
+        opts: ["Bambou", "Herbe", "Tournesol", "Lierre"],
+        rep: "Bambou"
+    },
+    {
+        q: "Quel arbre donne des dattes ?",
+        opts: ["Palmier-dattier", "Figuier", "Olivier", "Abricotier"],
+        rep: "Palmier-dattier"
+    },
+    {
+        q: "Quelle fleur est associée aux Pays-Bas ?",
+        opts: ["Tulipe", "Jacinthe", "Narcisse", "Crocus"],
+        rep: "Tulipe"
+    },
+    {
+        q: "Quel pays produit le plus de vanille ?",
+        opts: ["Madagascar", "Indonésie", "Mexique", "Tahiti"],
+        rep: "Madagascar"
+    },
+    {
+        q: "Quelle plante produit le café ?",
+        opts: ["Caféier", "Cacaoyer", "Théier", "Colatier"],
+        rep: "Caféier"
+    },
+    {
+        q: "Quel arbre est appelé 'l'arbre de vie' en Afrique ?",
+        opts: ["Baobab", "Acacia", "Fromager", "Karité"],
+        rep: "Baobab"
+    },
+    {
+        q: "Quelle plante est surnommée 'langue de belle-mère' ?",
+        opts: ["Sansevieria", "Cactus", "Aloe vera", "Ficus"],
+        rep: "Sansevieria"
+    },
+    {
+        q: "Combien de temps met un bananier à produire ?",
+        opts: ["9-12 mois", "3-4 mois", "18-24 mois", "5-6 mois"],
+        rep: "9-12 mois"
+    },
+    {
+        q: "Quel arbre produit des noix de coco ?",
+        opts: ["Cocotier", "Palmier", "Bananier", "Manguier"],
+        rep: "Cocotier"
+    },
+    {
+        q: "Quelle fleur est le 'lys des Incas' ?",
+        opts: ["Alstroemeria", "Orchidée", "Tulipe", "Rose"],
+        rep: "Alstroemeria"
+    },
+    {
+        q: "Quel est le plus grand cactus ?",
+        opts: ["Saguaro", "Figuier de Barbarie", "Cierge", "Echinocactus"],
+        rep: "Saguaro"
+    },
+    {
+        q: "Combien d'espèces d'orchidées ?",
+        opts: ["25 000", "10 000", "50 000", "15 000"],
+        rep: "25 000"
+    },
+    {
+        q: "Quel fruit pousse sur un figuier ?",
+        opts: ["Figue", "Datte", "Prune", "Abricot"],
+        rep: "Figue"
+    },
+    {
+        q: "Quelle plante produit le sisal ?",
+        opts: ["Agave", "Chanvre", "Lin", "Jute"],
+        rep: "Agave"
+    },
+    {
+        q: "Quel arbre est symbole de paix en Chine ?",
+        opts: ["Ginkgo biloba", "Saule", "Cerisier", "Pin"],
+        rep: "Ginkgo biloba"
+    },
+    {
+        q: "Combien de pétales a une marguerite ?",
+        opts: ["Variable", "5", "8", "12"],
+        rep: "Variable"
+    },
+    {
+        q: "Quelle plante carnivore attrape avec des urnes ?",
+        opts: ["Népenthès", "Dionée", "Drosera", "Sarracénie"],
+        rep: "Népenthès"
+    },
+    {
+        q: "Quel est le fruit du hêtre ?",
+        opts: ["Faine", "Gland", "Châtaigne", "Noisette"],
+        rep: "Faine"
+    },
+    {
+        q: "D'où vient l'avocat ?",
+        opts: ["Mexique", "Brésil", "Pérou", "Colombie"],
+        rep: "Mexique"
+    },
+    {
+        q: "Quelle fleur est l'emblème du Japon ?",
+        opts: ["Chrysanthème", "Cerisier", "Orchidée", "Lotus"],
+        rep: "Chrysanthème"
+    },
+    {
+        q: "Quel est le plus vieil arbre du monde ?",
+        opts: ["Pin de Bristlecone", "Séquoia", "If", "Olivier"],
+        rep: "Pin de Bristlecone"
+    }
+];
+
+// -------------------- 17. GÉOGRAPHIE --------------------
+
+QUESTION_BANK.geographie = [
+    {
+        q: "Quel est le plus grand océan du monde ?",
+        opts: ["Pacifique", "Atlantique", "Indien", "Arctique"],
+        rep: "Pacifique"
+    },
+    {
+        q: "Quelle est la capitale de la France ?",
+        opts: ["Paris", "Lyon", "Marseille", "Bordeaux"],
+        rep: "Paris"
+    },
+    {
+        q: "Quel est le fleuve le plus long du monde ?",
+        opts: ["Nil", "Amazone", "Mississippi", "Yangtsé"],
+        rep: "Nil"
+    },
+    {
+        q: "Combien de pays dans l'Union européenne ?",
+        opts: ["27", "25", "28", "30"],
+        rep: "27"
+    },
+    {
+        q: "Quelle est la plus haute montagne du monde ?",
+        opts: ["Everest", "K2", "Kangchenjunga", "Lhotse"],
+        rep: "Everest"
+    },
+    {
+        q: "Quel est le plus petit pays du monde ?",
+        opts: ["Vatican", "Monaco", "Saint-Marin", "Liechtenstein"],
+        rep: "Vatican"
+    },
+    {
+        q: "Quelle est la capitale de l'Italie ?",
+        opts: ["Rome", "Milan", "Naples", "Turin"],
+        rep: "Rome"
+    },
+    {
+        q: "Quel désert est le plus grand du monde ?",
+        opts: ["Antarctique", "Sahara", "Gobi", "Kalahari"],
+        rep: "Antarctique"
+    },
+    {
+        q: "Quel pays a la plus grande superficie ?",
+        opts: ["Russie", "Canada", "Chine", "États-Unis"],
+        rep: "Russie"
+    },
+    {
+        q: "Quelle est la capitale du Japon ?",
+        opts: ["Tokyo", "Kyoto", "Osaka", "Yokohama"],
+        rep: "Tokyo"
+    },
+    {
+        q: "Combien de fuseaux horaires en Russie ?",
+        opts: ["11", "9", "12", "10"],
+        rep: "11"
+    },
+    {
+        q: "Quel détroit sépare l'Europe de l'Afrique ?",
+        opts: ["Gibraltar", "Bosphore", "Dardanelles", "Messine"],
+        rep: "Gibraltar"
+    },
+    {
+        q: "Quelle est la capitale du Canada ?",
+        opts: ["Ottawa", "Toronto", "Montréal", "Vancouver"],
+        rep: "Ottawa"
+    },
+    {
+        q: "Quel est le plus grand lac du monde ?",
+        opts: ["Caspienne", "Supérieur", "Victoria", "Michigan"],
+        rep: "Caspienne"
+    },
+    {
+        q: "Quelle est la plus grande île du monde ?",
+        opts: ["Groenland", "Nouvelle-Guinée", "Bornéo", "Madagascar"],
+        rep: "Groenland"
+    },
+    {
+        q: "Quel pays a la plus grande densité de population ?",
+        opts: ["Monaco", "Singapour", "Bangladesh", "Inde"],
+        rep: "Monaco"
+    },
+    {
+        q: "Combien de fuseaux horaires en Chine ?",
+        opts: ["1", "3", "5", "2"],
+        rep: "1"
+    },
+    {
+        q: "Quelle est la capitale du Pérou ?",
+        opts: ["Lima", "Cuzco", "Arequipa", "Trujillo"],
+        rep: "Lima"
+    },
+    {
+        q: "Quel fleuve traverse Budapest ?",
+        opts: ["Danube", "Tisza", "Elbe", "Rhin"],
+        rep: "Danube"
+    },
+    {
+        q: "Quel pays d'Afrique est surnommé 'le pays des mille collines' ?",
+        opts: ["Rwanda", "Burundi", "Ouganda", "Éthiopie"],
+        rep: "Rwanda"
+    },
+    {
+        q: "Quelle est la plus grande île de la Méditerranée ?",
+        opts: ["Sicile", "Sardaigne", "Chypre", "Corse"],
+        rep: "Sicile"
+    },
+    {
+        q: "Combien de pays traversent les Andes ?",
+        opts: ["7", "5", "6", "8"],
+        rep: "7"
+    },
+    {
+        q: "Quelle est la capitale de la Nouvelle-Zélande ?",
+        opts: ["Wellington", "Auckland", "Christchurch", "Hamilton"],
+        rep: "Wellington"
+    },
+    {
+        q: "Quel désert est le plus chaud du monde ?",
+        opts: ["Dasht-e Lut", "Sahara", "Arabique", "Kalahari"],
+        rep: "Dasht-e Lut"
+    },
+    {
+        q: "Quel pays a le plus de volcans actifs ?",
+        opts: ["Indonésie", "Japon", "États-Unis", "Russie"],
+        rep: "Indonésie"
+    },
+    {
+        q: "Où se trouve le point le plus bas de l'Afrique ?",
+        opts: ["Lac Assal", "Qattara", "Lac Turkana", "Mer Morte"],
+        rep: "Lac Assal"
+    },
+    {
+        q: "Combien de pays n'ont pas d'accès à la mer ?",
+        opts: ["44", "42", "40", "46"],
+        rep: "44"
+    },
+    {
+        q: "Quel est le plus long détroit du monde ?",
+        opts: ["Malacca", "Gibraltar", "Bosphore", "Hormuz"],
+        rep: "Malacca"
+    },
+    {
+        q: "Quelle ville est surnommée 'la Venise du Nord' ?",
+        opts: ["Bruges", "Amsterdam", "Stockholm", "Saint-Pétersbourg"],
+        rep: "Bruges"
+    },
+    {
+        q: "Quel pays est traversé par l'équateur ?",
+        opts: ["Équateur", "Brésil", "Kenya", "Indonésie"],
+        rep: "Équateur"
+    }
+];
+
+// -------------------- 18. GÉNIE EN HERBE --------------------
+QUESTION_BANK["genie en herbe"] = [
+    {
+        q: "Quel est le plus petit pays du monde ?",
+        opts: ["Vatican", "Monaco", "Saint-Marin", "Nauru"],
+        rep: "Vatican"
+    },
+    {
+        q: "Combien de sommets a l'Everest ?",
+        opts: ["2", "1", "3", "4"],
+        rep: "2"
+    },
+    {
+        q: "Qui a inventé le téléphone ?",
+        opts: ["Alexander Graham Bell", "Thomas Edison", "Nikola Tesla", "Guglielmo Marconi"],
+        rep: "Alexander Graham Bell"
+    },
+    {
+        q: "Quel est l'os le plus long du corps humain ?",
+        opts: ["Fémur", "Tibia", "Humérus", "Péroné"],
+        rep: "Fémur"
+    },
+    {
+        q: "En quelle année le Titanic a-t-il coulé ?",
+        opts: ["1912", "1911", "1913", "1914"],
+        rep: "1912"
+    },
+    {
+        q: "Quel peintre a coupé son oreille ?",
+        opts: ["Van Gogh", "Gauguin", "Cézanne", "Rembrandt"],
+        rep: "Van Gogh"
+    },
+    {
+        q: "Combien de cœurs a une pieuvre ?",
+        opts: ["3", "1", "2", "4"],
+        rep: "3"
+    },
+    {
+        q: "Quel est le plus grand désert chaud ?",
+        opts: ["Sahara", "Gobi", "Kalahari", "Arabique"],
+        rep: "Sahara"
+    },
+    {
+        q: "Qui a écrit 'Le Petit Prince' ?",
+        opts: ["Saint-Exupéry", "Pagnol", "Gide", "Cocteau"],
+        rep: "Saint-Exupéry"
+    },
+    {
+        q: "Quelle planète est l'étoile du berger ?",
+        opts: ["Vénus", "Mars", "Jupiter", "Saturne"],
+        rep: "Vénus"
+    },
+    {
+        q: "Combien de joueurs au water-polo ?",
+        opts: ["7", "6", "5", "8"],
+        rep: "7"
+    },
+    {
+        q: "Quel est le symbole chimique de l'or ?",
+        opts: ["Au", "Ag", "Fe", "Pb"],
+        rep: "Au"
+    },
+    {
+        q: "Qui a réalisé 'Les Oiseaux' ?",
+        opts: ["Hitchcock", "Spielberg", "Kubrick", "Welles"],
+        rep: "Hitchcock"
+    },
+    {
+        q: "Combien de langues officielles à l'ONU ?",
+        opts: ["6", "5", "7", "4"],
+        rep: "6"
+    },
+    {
+        q: "Quel animal est le symbole de la médecine ?",
+        opts: ["Serpent", "Cheval", "Aigle", "Lion"],
+        rep: "Serpent"
+    },
+    {
+        q: "Quelle est la monnaie du Japon ?",
+        opts: ["Yen", "Won", "Yuan", "Ringgit"],
+        rep: "Yen"
+    },
+    {
+        q: "Combien de minutes dure un match de football ?",
+        opts: ["90", "80", "100", "70"],
+        rep: "90"
+    },
+    {
+        q: "Quel gaz les plantes absorbent-elles ?",
+        opts: ["CO2", "O2", "N2", "H2"],
+        rep: "CO2"
+    },
+    {
+        q: "Qui a écrit 'Roméo et Juliette' ?",
+        opts: ["Shakespeare", "Molière", "Victor Hugo", "Charles Dickens"],
+        rep: "Shakespeare"
+    },
+    {
+        q: "Quelle est la capitale de l'Espagne ?",
+        opts: ["Madrid", "Barcelone", "Valence", "Séville"],
+        rep: "Madrid"
+    },
+    {
+        q: "Quel est le métal le plus précieux ?",
+        opts: ["Rhodium", "Or", "Platine", "Argent"],
+        rep: "Rhodium"
+    },
+    {
+        q: "Qui a découvert l'Amérique en 1492 ?",
+        opts: ["Christophe Colomb", "Vasco de Gama", "Magellan", "Amerigo Vespucci"],
+        rep: "Christophe Colomb"
+    },
+    {
+        q: "Combien de côtés a un hexagone ?",
+        opts: ["6", "5", "7", "8"],
+        rep: "6"
+    },
+    {
+        q: "Quel instrument mesure la température ?",
+        opts: ["Thermomètre", "Baromètre", "Hygromètre", "Anémomètre"],
+        rep: "Thermomètre"
+    },
+    {
+        q: "Quel est le plus grand mammifère terrestre ?",
+        opts: ["Éléphant d'Afrique", "Rhinocéros", "Hippopotame", "Girafe"],
+        rep: "Éléphant d'Afrique"
+    },
+    {
+        q: "En quelle année l'homme a marché sur la Lune ?",
+        opts: ["1969", "1965", "1972", "1959"],
+        rep: "1969"
+    },
+    {
+        q: "Quel est le pays le plus peuplé du monde ?",
+        opts: ["Inde", "Chine", "États-Unis", "Indonésie"],
+        rep: "Inde"
+    },
+    {
+        q: "Qui a peint la Joconde ?",
+        opts: ["Léonard de Vinci", "Michel-Ange", "Raphaël", "Botticelli"],
+        rep: "Léonard de Vinci"
+    },
+    {
+        q: "Combien de continents sur Terre ?",
+        opts: ["7", "5", "6", "8"],
+        rep: "7"
+    },
+    {
+        q: "Quel est le plus grand océan ?",
+        opts: ["Pacifique", "Atlantique", "Indien", "Arctique"],
+        rep: "Pacifique"
+    }
+];
+
+// -------------------- 19. RELATION INTERNATIONALE --------------------
+QUESTION_BANK["relation internationale"] = [
+    {
+        q: "Quelle organisation a succédé à la SDN ?",
+        opts: ["ONU", "OTAN", "UE", "FMI"],
+        rep: "ONU"
+    },
+    {
+        q: "Combien de membres au Conseil de sécurité de l'ONU ?",
+        opts: ["15", "10", "20", "12"],
+        rep: "15"
+    },
+    {
+        q: "Quel pays a quitté l'Union européenne en 2020 ?",
+        opts: ["Royaume-Uni", "Danemark", "Suède", "Pologne"],
+        rep: "Royaume-Uni"
+    },
+    {
+        q: "Où se trouve le siège de l'UNESCO ?",
+        opts: ["Paris", "Genève", "New York", "Londres"],
+        rep: "Paris"
+    },
+    {
+        q: "Quel est le rôle de l'OMC ?",
+        opts: ["Réguler le commerce", "Maintenir la paix", "Prêter aux pays", "Protéger l'environnement"],
+        rep: "Réguler le commerce"
+    },
+    {
+        q: "Combien de pays fondateurs de l'UE ?",
+        opts: ["6", "5", "7", "4"],
+        rep: "6"
+    },
+    {
+        q: "Quel traité a créé l'Union européenne ?",
+        opts: ["Maastricht", "Rome", "Lisbonne", "Amsterdam"],
+        rep: "Maastricht"
+    },
+    {
+        q: "Où siège la Cour internationale de justice ?",
+        opts: ["La Haye", "Genève", "New York", "Bruxelles"],
+        rep: "La Haye"
+    },
+    {
+        q: "Quel pays est membre permanent du Conseil de sécurité ?",
+        opts: ["France", "Allemagne", "Japon", "Inde"],
+        rep: "France"
+    },
+    {
+        q: "Que signifie l'OTAN ?",
+        opts: ["Organisation du traité de l'Atlantique Nord", "Organisation des nations unies", "Organisation mondiale du commerce", "Union européenne"],
+        rep: "Organisation du traité de l'Atlantique Nord"
+    },
+    {
+        q: "En quelle année l'ONU a-t-elle été créée ?",
+        opts: ["1945", "1919", "1948", "1950"],
+        rep: "1945"
+    },
+    {
+        q: "Quel est le pays hôte de l'ONU ?",
+        opts: ["États-Unis", "Suisse", "France", "Belgique"],
+        rep: "États-Unis"
+    },
+    {
+        q: "Combien de pays membres de l'ONU ?",
+        opts: ["193", "195", "191", "197"],
+        rep: "193"
+    },
+    {
+        q: "Quel est le rôle du FMI ?",
+        opts: ["Stabilité financière", "Aide humanitaire", "Développement", "Commerce"],
+        rep: "Stabilité financière"
+    },
+    {
+        q: "Où siège l'OMS ?",
+        opts: ["Genève", "Paris", "New York", "Londres"],
+        rep: "Genève"
+    },
+    {
+        q: "Quel pays est le plus grand contributeur de l'ONU ?",
+        opts: ["États-Unis", "Chine", "Japon", "Allemagne"],
+        rep: "États-Unis"
+    },
+    {
+        q: "Que signifie l'UNICEF ?",
+        opts: ["Fonds des Nations unies pour l'enfance", "Organisation mondiale de la santé", "Programme alimentaire mondial", "Haut-Commissariat aux réfugiés"],
+        rep: "Fonds des Nations unies pour l'enfance"
+    },
+    {
+        q: "Quel conflit a mené à la création de l'OTAN ?",
+        opts: ["Guerre froide", "Seconde Guerre mondiale", "Première Guerre mondiale", "Guerre de Corée"],
+        rep: "Guerre froide"
+    },
+    {
+        q: "Combien de pays dans la zone euro ?",
+        opts: ["20", "19", "18", "21"],
+        rep: "20"
+    },
+    {
+        q: "Quel est le rôle de la Banque mondiale ?",
+        opts: ["Réduire la pauvreté", "Stabilité monétaire", "Commerce", "Paix"],
+        rep: "Réduire la pauvreté"
+    },
+    {
+        q: "Où se trouve le siège de l'OPEP ?",
+        opts: ["Vienne", "Riyad", "Londres", "New York"],
+        rep: "Vienne"
+    },
+    {
+        q: "Quel pays a présidé le G7 en 2024 ?",
+        opts: ["Italie", "France", "Allemagne", "Japon"],
+        rep: "Italie"
+    },
+    {
+        q: "Que signifie le HCR ?",
+        opts: ["Haut-Commissariat pour les réfugiés", "Organisation humanitaire", "Comité international de la Croix-Rouge", "Médecins sans frontières"],
+        rep: "Haut-Commissariat pour les réfugiés"
+    },
+    {
+        q: "Combien de pays dans le G20 ?",
+        opts: ["19 pays + UE", "20 pays", "18 pays", "21 pays"],
+        rep: "19 pays + UE"
+    },
+    {
+        q: "Quel traité interdit les essais nucléaires ?",
+        opts: ["TICE", "TNP", "START", "INF"],
+        rep: "TICE"
+    },
+    {
+        q: "Où se trouve le siège d'Interpol ?",
+        opts: ["Lyon", "Paris", "Londres", "La Haye"],
+        rep: "Lyon"
+    },
+    {
+        q: "Quel pays a quitté l'OTAN en 1966 ?",
+        opts: ["France", "Grèce", "Turquie", "Portugal"],
+        rep: "France"
+    },
+    {
+        q: "Quel est le rôle de l'AIEA ?",
+        opts: ["Énergie atomique", "Espace", "Santé", "Environnement"],
+        rep: "Énergie atomique"
+    },
+    {
+        q: "Combien de langues officielles à l'ONU ?",
+        opts: ["6", "5", "7", "4"],
+        rep: "6"
+    },
+    {
+        q: "Quel pays n'est pas membre de l'OCDE ?",
+        opts: ["Chine", "France", "Allemagne", "Japon"],
+        rep: "Chine"
+    }
+];
+
+// -------------------- 20. MATHEMATIQUES--------------------
+QUESTION_BANK.maths = [
+    {
+        q: "Combien font 15 × 12 ?",
+        opts: ["180", "150", "170", "190"],
+        rep: "180"
+    },
+    {
+        q: "Quel est le nombre manquant : 2, 4, 8, 16, ?",
+        opts: ["32", "24", "48", "64"],
+        rep: "32"
+    },
+    {
+        q: "Comment appelle-t-on un polygone à 5 côtés ?",
+        opts: ["Pentagone", "Hexagone", "Heptagone", "Octogone"],
+        rep: "Pentagone"
+    },
+    {
+        q: "Quel est le résultat de 9² ?",
+        opts: ["81", "72", "90", "99"],
+        rep: "81"
+    },
+    {
+        q: "Quelle est la moitié de 150 ?",
+        opts: ["75", "70", "80", "65"],
+        rep: "75"
+    },
+    {
+        q: "Combien de centimètres dans un mètre ?",
+        opts: ["100", "10", "1000", "36"],
+        rep: "100"
+    },
+    {
+        q: "Quel est le plus petit nombre pair ?",
+        opts: ["0", "2", "1", "4"],
+        rep: "0"
+    },
+    {
+        q: "Quelle figure n'a aucun côté ?",
+        opts: ["Cercle", "Triangle", "Carré", "Losange"],
+        rep: "Cercle"
+    },
+    {
+        q: "Combien font ⅓ + ⅓ ?",
+        opts: ["⅔", "½", "¾", "⅕"],
+        rep: "⅔"
+    },
+    {
+        q: "Quel est le résultat de 0,5 × 10 ?",
+        opts: ["5", "0,5", "50", "0,05"],
+        rep: "5"
+    },
+    {
+        q: "Combien de sommets a un cube ?",
+        opts: ["8", "6", "12", "4"],
+        rep: "8"
+    },
+    {
+        q: "Quel est le 4e nombre premier ?",
+        opts: ["7", "5", "11", "13"],
+        rep: "7"
+    },
+    {
+        q: "Comment appelle-t-on un angle de 180° ?",
+        opts: ["Angle plat", "Angle droit", "Angle aigu", "Angle obtus"],
+        rep: "Angle plat"
+    },
+    {
+        q: "Quelle est la racine carrée de 169 ?",
+        opts: ["13", "12", "14", "11"],
+        rep: "13"
+    },
+    {
+        q: "Combien de faces a un tétraèdre ?",
+        opts: ["4", "3", "5", "6"],
+        rep: "4"
+    },
+    {
+        q: "Quel est le résultat de 7 × 8 ?",
+        opts: ["56", "54", "63", "49"],
+        rep: "56"
+    },
+    {
+        q: "Quel est le plus grand nombre premier < 20 ?",
+        opts: ["19", "17", "13", "11"],
+        rep: "19"
+    },
+    {
+        q: "Combien de degrés dans un triangle ?",
+        opts: ["180°", "90°", "360°", "270°"],
+        rep: "180°"
+    },
+    {
+        q: "Quel est le périmètre d'un carré de côté 5 cm ?",
+        opts: ["20 cm", "25 cm", "15 cm", "10 cm"],
+        rep: "20 cm"
+    },
+    {
+        q: "Combien de secondes dans une heure ?",
+        opts: ["3600", "60", "600", "360"],
+        rep: "3600"
+    },
+    {
+        q: "Quelle est la valeur de π (pi) arrondie ?",
+        opts: ["3,14", "3,16", "3,12", "3,18"],
+        rep: "3,14"
+    },
+    {
+        q: "Combien font 25 % de 200 ?",
+        opts: ["50", "25", "75", "100"],
+        rep: "50"
+    },
+    {
+        q: "Quel est le résultat de 2⁴ ?",
+        opts: ["16", "8", "32", "64"],
+        rep: "16"
+    },
+    {
+        q: "Combien d'arêtes a un cube ?",
+        opts: ["12", "8", "6", "10"],
+        rep: "12"
+    },
+    {
+        q: "Quelle est la moitié de ⅓ ?",
+        opts: ["⅙", "¼", "⅕", "⅛"],
+        rep: "⅙"
+    },
+    {
+        q: "Quel est le résultat de 12 × 11 ?",
+        opts: ["132", "121", "144", "110"],
+        rep: "132"
+    },
+    {
+        q: "Combien font 20 ÷ 0,5 ?",
+        opts: ["40", "10", "25", "15"],
+        rep: "40"
+    },
+    {
+        q: "Quel est le nombre premier suivant 31 ?",
+        opts: ["37", "33", "35", "39"],
+        rep: "37"
+    },
+    {
+        q: "Combien de minutes dans une journée ?",
+        opts: ["1440", "720", "2880", "960"],
+        rep: "1440"
+    },
+    {
+        q: "Quelle est la racine carrée de 225 ?",
+        opts: ["15", "25", "35", "45"],
+        rep: "15"
+    }
+];
+
+// -------------------- 21. PHILOSOPHIE --------------------
+QUESTION_BANK.philosophie = [
+    {
+        q: "Qui a dit 'Je pense, donc je suis' ?",
+        opts: ["Descartes", "Platon", "Nietzsche", "Socrate"],
+        rep: "Descartes"
+    },
+    {
+        q: "Quel philosophe a été le maître d'Alexandre le Grand ?",
+        opts: ["Aristote", "Platon", "Socrate", "Épicure"],
+        rep: "Aristote"
+    },
+    {
+        q: "Que signifie 'philosophie' en grec ?",
+        opts: ["Amour de la sagesse", "Recherche de la vérité", "Science de la pensée", "Art de vivre"],
+        rep: "Amour de la sagesse"
+    },
+    {
+        q: "Qui a écrit 'Le Contrat social' ?",
+        opts: ["Rousseau", "Voltaire", "Montesquieu", "Hobbes"],
+        rep: "Rousseau"
+    },
+    {
+        q: "Quel courant prône la modération et la tranquillité ?",
+        opts: ["Épicurisme", "Stoïcisme", "Scepticisme", "Cynisme"],
+        rep: "Épicurisme"
+    },
+    {
+        q: "Qui a écrit 'Ainsi parlait Zarathoustra' ?",
+        opts: ["Nietzsche", "Kierkegaard", "Schopenhauer", "Heidegger"],
+        rep: "Nietzsche"
+    },
+    {
+        q: "Quel philosophe est connu pour sa caverne ?",
+        opts: ["Platon", "Aristote", "Socrate", "Pythagore"],
+        rep: "Platon"
+    },
+    {
+        q: "Que signifie 'a priori' chez Kant ?",
+        opts: ["Indépendant de l'expérience", "Avant la raison", "Après la vérité", "Sans preuve"],
+        rep: "Indépendant de l'expérience"
+    },
+    {
+        q: "Quel philosophe vivait dans un tonneau ?",
+        opts: ["Diogène", "Socrate", "Épicure", "Zénon"],
+        rep: "Diogène"
+    },
+    {
+        q: "Qui a écrit 'L'Être et le Néant' ?",
+        opts: ["Sartre", "Camus", "Merleau-Ponty", "Heidegger"],
+        rep: "Sartre"
+    },
+    {
+        q: "Quel est le principe de l'utilitarisme ?",
+        opts: ["Maximiser le bonheur", "Suivre la nature", "Accomplir son devoir", "Chercher la vertu"],
+        rep: "Maximiser le bonheur"
+    },
+    {
+        q: "Qui a dit 'L'homme est né libre, et partout il est dans les fers' ?",
+        opts: ["Rousseau", "Voltaire", "Montesquieu", "Diderot"],
+        rep: "Rousseau"
+    },
+    {
+        q: "Quel philosophe a été condamné à mort ?",
+        opts: ["Socrate", "Platon", "Aristote", "Anaxagore"],
+        rep: "Socrate"
+    },
+    {
+        q: "Que critique Nietzsche avec la 'morale des esclaves' ?",
+        opts: ["Le christianisme", "Le capitalisme", "Le socialisme", "La démocratie"],
+        rep: "Le christianisme"
+    },
+    {
+        q: "Qui est le fondateur du stoïcisme ?",
+        opts: ["Zénon de Kition", "Épictète", "Sénèque", "Marc Aurèle"],
+        rep: "Zénon de Kition"
+    },
+    {
+        q: "Qui a écrit 'Le Monde comme volonté et comme représentation' ?",
+        opts: ["Schopenhauer", "Nietzsche", "Kant", "Hegel"],
+        rep: "Schopenhauer"
+    },
+    {
+        q: "Que signifie 'épistémologie' ?",
+        opts: ["Théorie de la connaissance", "Étude de l'être", "Science du beau", "Morale"],
+        rep: "Théorie de la connaissance"
+    },
+    {
+        q: "Qui a dit 'L'enfer, c'est les autres' ?",
+        opts: ["Sartre", "Camus", "Heidegger", "Merleau-Ponty"],
+        rep: "Sartre"
+    },
+    {
+        q: "Qu'est-ce que le 'cogito' ?",
+        opts: ["Je pense donc je suis", "Je doute donc je suis", "Je suis donc je pense", "Dieu existe"],
+        rep: "Je pense donc je suis"
+    },
+    {
+        q: "Qui a écrit 'Critique de la raison pure' ?",
+        opts: ["Kant", "Hume", "Locke", "Descartes"],
+        rep: "Kant"
+    },
+    {
+        q: "Qui est connu pour le 'surhomme' ?",
+        opts: ["Nietzsche", "Kierkegaard", "Schopenhauer", "Heidegger"],
+        rep: "Nietzsche"
+    },
+    {
+        q: "Que signifie 'a posteriori' ?",
+        opts: ["Dépendant de l'expérience", "Indépendant de l'expérience", "Avant l'expérience", "Sans expérience"],
+        rep: "Dépendant de l'expérience"
+    },
+    {
+        q: "Qui a écrit 'Le Banquet' ?",
+        opts: ["Platon", "Aristote", "Socrate", "Xénophon"],
+        rep: "Platon"
+    },
+    {
+        q: "Quel philosophe a théorisé le contrat social ?",
+        opts: ["Rousseau", "Hobbes", "Locke", "Montesquieu"],
+        rep: "Rousseau"
+    },
+    {
+        q: "Qu'est-ce que le stoïcisme ?",
+        opts: ["Maîtrise de soi", "Recherche du plaisir", "Doute systématique", "Croyance au destin"],
+        rep: "Maîtrise de soi"
+    },
+    {
+        q: "Qui a dit 'Il n'y a de faits que interprétés' ?",
+        opts: ["Nietzsche", "Foucault", "Derrida", "Deleuze"],
+        rep: "Nietzsche"
+    },
+    {
+        q: "Quelle école prône l'ataraxie ?",
+        opts: ["Épicurisme", "Stoïcisme", "Scepticisme", "Cynisme"],
+        rep: "Épicurisme"
+    },
+    {
+        q: "Qui a écrit 'Méditations métaphysiques' ?",
+        opts: ["Descartes", "Spinoza", "Leibniz", "Malebranche"],
+        rep: "Descartes"
+    },
+    {
+        q: "Quel est le principe de l'impératif catégorique ?",
+        opts: ["Agis selon une maxime universelle", "Suis ton désir", "Cherche le plaisir", "Obéis aux lois"],
+        rep: "Agis selon une maxime universelle"
+    },
+    {
+        q: "Qui a écrit 'La République' ?",
+        opts: ["Platon", "Aristote", "Cicéron", "Augustin"],
+        rep: "Platon"
+    }
+];
+
+// -------------------- 22. UN PEU DE TOUT --------------------
+QUESTION_BANK["un peu de tout"] = [
+    {
+        q: "Combien y a-t-il de fuseaux horaires en France ?",
+        opts: ["12", "10", "11", "9"],
+        rep: "12"
+    },
+    {
+        q: "Quel est le plus long fleuve d'Europe ?",
+        opts: ["Volga", "Danube", "Rhin", "Loire"],
+        rep: "Volga"
+    },
+    {
+        q: "Qui a écrit 'Paroles' ?",
+        opts: ["Jacques Prévert", "Paul Éluard", "Louis Aragon", "René Char"],
+        rep: "Jacques Prévert"
+    },
+    {
+        q: "En quelle année a été créé le premier iPhone ?",
+        opts: ["2007", "2005", "2008", "2006"],
+        rep: "2007"
+    },
+    {
+        q: "Quel est le pays d'origine du thé ?",
+        opts: ["Chine", "Inde", "Japon", "Sri Lanka"],
+        rep: "Chine"
+    },
+    {
+        q: "Combien de temps dure le mandat d'un sénateur français ?",
+        opts: ["6 ans", "5 ans", "7 ans", "4 ans"],
+        rep: "6 ans"
+    },
+    {
+        q: "Quel est le plus haut grade dans l'armée française ?",
+        opts: ["Maréchal de France", "Général d'armée", "Amiral", "Colonel"],
+        rep: "Maréchal de France"
+    },
+    {
+        q: "Qui a réalisé le film 'Inception' ?",
+        opts: ["Christopher Nolan", "Steven Spielberg", "Martin Scorsese", "David Fincher"],
+        rep: "Christopher Nolan"
+    },
+    {
+        q: "Quelle est la capitale de la Suisse ?",
+        opts: ["Berne", "Zurich", "Genève", "Lausanne"],
+        rep: "Berne"
+    },
+    {
+        q: "Combien d'os a un requin ?",
+        opts: ["0", "206", "150", "100"],
+        rep: "0"
+    },
+    {
+        q: "Quel est le plus grand stade de France ?",
+        opts: ["Stade de France", "Vélodrome", "Parc OL", "Pierre-Mauroy"],
+        rep: "Stade de France"
+    },
+    {
+        q: "Qui a peint 'La Nuit étoilée' ?",
+        opts: ["Van Gogh", "Gauguin", "Cézanne", "Monet"],
+        rep: "Van Gogh"
+    },
+    {
+        q: "Quelle est la monnaie du Brésil ?",
+        opts: ["Réal", "Peso", "Cruzeiro", "Dollar"],
+        rep: "Réal"
+    },
+    {
+        q: "Combien de cordes a une guitare basse ?",
+        opts: ["4", "5", "6", "4 ou 5"],
+        rep: "4 ou 5"
+    },
+    {
+        q: "Quel est le désert le plus sec du monde ?",
+        opts: ["Atacama", "Sahara", "Gobi", "Namib"],
+        rep: "Atacama"
+    },
+    {
+        q: "Qui a inventé le premier moteur à explosion ?",
+        opts: ["Étienne Lenoir", "Nikolaus Otto", "Karl Benz", "Gottlieb Daimler"],
+        rep: "Étienne Lenoir"
+    },
+    {
+        q: "Quelle est la boisson nationale du Japon ?",
+        opts: ["Saké", "Thé vert", "Bière", "Whisky"],
+        rep: "Saké"
+    },
+    {
+        q: "Combien de doigts a un panda ?",
+        opts: ["6", "5", "4", "7"],
+        rep: "6"
+    },
+    {
+        q: "Qui a écrit 'Le Nom de la rose' ?",
+        opts: ["Umberto Eco", "Italo Calvino", "Alberto Moravia", "Primo Levi"],
+        rep: "Umberto Eco"
+    },
+    {
+        q: "En quelle année l'euro est-il devenu la monnaie fiduciaire ?",
+        opts: ["2002", "1999", "2001", "2000"],
+        rep: "2002"
+    },
+    {
+        q: "Quel est le plus petit État d'Inde ?",
+        opts: ["Goa", "Sikkim", "Tripura", "Nagaland"],
+        rep: "Goa"
+    },
+    {
+        q: "Qui a découvert les rayons X ?",
+        opts: ["Wilhelm Röntgen", "Marie Curie", "Henri Becquerel", "Nikola Tesla"],
+        rep: "Wilhelm Röntgen"
+    },
+    {
+        q: "Quelle est la danse traditionnelle brésilienne ?",
+        opts: ["Samba", "Tango", "Flamenco", "Capoeira"],
+        rep: "Samba"
+    },
+    {
+        q: "Combien de cœurs a un calmar ?",
+        opts: ["3", "1", "2", "4"],
+        rep: "3"
+    },
+    {
+        q: "Quel est le plus haut bâtiment du monde ?",
+        opts: ["Burj Khalifa", "Merdeka 118", "Shanghai Tower", "Abraj Al Bait"],
+        rep: "Burj Khalifa"
+    },
+    {
+        q: "Qui a composé 'Le Boléro' ?",
+        opts: ["Maurice Ravel", "Claude Debussy", "Erik Satie", "Camille Saint-Saëns"],
+        rep: "Maurice Ravel"
+    },
+    {
+        q: "Quelle est la capitale de l'Australie ?",
+        opts: ["Canberra", "Sydney", "Melbourne", "Brisbane"],
+        rep: "Canberra"
+    },
+    {
+        q: "Combien de satellites naturels possède Pluton ?",
+        opts: ["5", "3", "4", "6"],
+        rep: "5"
+    },
+    {
+        q: "Qui a écrit 'Les Fourmis' ?",
+        opts: ["Bernard Werber", "Michel Houellebecq", "Frédéric Beigbeder", "Amélie Nothomb"],
+        rep: "Bernard Werber"
+    },
+    {
+        q: "Quelle est la vitesse de rotation de la Terre ?",
+        opts: ["1670 km/h", "1500 km/h", "1800 km/h", "2000 km/h"],
+        rep: "1670 km/h"
+    }
+];
+
+        // -------------------- CHIMIE --------------------
+        QUESTION_BANK.chimie = [
+            {q: "Quel est le symbole chimique de l'or ?", opts: ["Au", "Ag", "Or", "Go"], rep: "Au"},
+            {q: "Quel est le numéro atomique de l'hydrogène ?", opts: ["1", "2", "3", "4"], rep: "1"},
+            {q: "Quelle est la formule chimique de l'eau ?", opts: ["H2O", "HO2", "H2O2", "OH"], rep: "H2O"},
+            {q: "Quel gaz est produit lors de la photosynthèse ?", opts: ["CO2", "O2", "N2", "H2"], rep: "O2"},
+            {q: "Quel est le pH d'une solution neutre ?", opts: ["5", "7", "9", "14"], rep: "7"},
+            {q: "Quel élément est le plus abondant dans l'univers ?", opts: ["Oxygène", "Carbone", "Hydrogène", "Azote"], rep: "Hydrogène"},
+            {q: "Quelle est la formule du dioxyde de carbone ?", opts: ["CO", "CO2", "C2O", "C2O3"], rep: "CO2"},
+            {q: "Quel métal est liquide à température ambiante ?", opts: ["Plomb", "Mercure", "Gallium", "Brome"], rep: "Mercure"},
+            {q: "Combien d'éléments compte le tableau périodique actuel ?", opts: ["108", "112", "118", "124"], rep: "118"},
+            {q: "Quel est le symbole chimique du fer ?", opts: ["Fe", "Fr", "Fn", "Fi"], rep: "Fe"},
+            {q: "Quelle liaison unit les atomes d'une molécule d'eau ?", opts: ["Ionique", "Covalente", "Métallique", "Van der Waals"], rep: "Covalente"},
+            {q: "Qu'est-ce que la valence d'un atome ?", opts: ["Sa masse", "Son nombre d'électrons de valence", "Son rayon", "Son électronégativité"], rep: "Son nombre d'électrons de valence"},
+            {q: "Quel acide se trouve dans l'estomac ?", opts: ["Acide sulfurique", "Acide nitrique", "Acide chlorhydrique", "Acide acétique"], rep: "Acide chlorhydrique"},
+            {q: "Quelle est la formule du sel de cuisine ?", opts: ["NaCl", "KCl", "MgCl2", "CaCl2"], rep: "NaCl"},
+            {q: "Quelle est la masse molaire de l'eau (g/mol) ?", opts: ["16", "18", "20", "22"], rep: "18"},
+            {q: "Quel gaz constitue 78% de l'atmosphère terrestre ?", opts: ["Oxygène", "Argon", "CO2", "Azote"], rep: "Azote"},
+            {q: "Comment appelle-t-on une réaction qui dégage de la chaleur ?", opts: ["Endothermique", "Exothermique", "Catalytique", "Oxydative"], rep: "Exothermique"},
+            {q: "Quel est le symbole chimique du sodium ?", opts: ["So", "Sd", "Na", "Nm"], rep: "Na"},
+            {q: "Quelle est la formule du glucose ?", opts: ["C6H12O6", "C5H10O5", "C6H10O5", "C12H22O11"], rep: "C6H12O6"},
+            {q: "Qu'est-ce qu'un isotope ?", opts: ["Même atome de charge différente", "Atome de même Z mais masse différente", "Molécule symétrique", "Ion positif"], rep: "Atome de même Z mais masse différente"},
+            {q: "Quelle est la loi de conservation en chimie ?", opts: ["Loi de Newton", "Loi de Lavoisier", "Loi de Faraday", "Loi de Dalton"], rep: "Loi de Lavoisier"},
+            {q: "Quel élément chimique a pour symbole K ?", opts: ["Chrome", "Potassium", "Krypton", "Calcium"], rep: "Potassium"},
+            {q: "Qu'est-ce qu'une mole en chimie ?", opts: ["6,02×10²³ entités", "1 gramme de substance", "Un litre de gaz", "10²⁴ atomes"], rep: "6,02×10²³ entités"},
+            {q: "Quelle est la formule de l'acide sulfurique ?", opts: ["H2SO3", "H2SO4", "HSO4", "H2S"], rep: "H2SO4"},
+            {q: "Quel type de réaction produit un précipité ?", opts: ["Combustion", "Neutralisation", "Précipitation", "Décomposition"], rep: "Précipitation"},
+            {q: "Quel est le symbole du plomb ?", opts: ["Pl", "Pb", "Pm", "Pd"], rep: "Pb"},
+            {q: "Que mesure le nombre d'Avogadro ?", opts: ["La vitesse des électrons", "Le nombre d'entités par mole", "La constante des gaz", "L'énergie d'ionisation"], rep: "Le nombre d'entités par mole"},
+            {q: "Quel est le nom du composé H2O2 ?", opts: ["Eau lourde", "Eau oxygénée", "Acide hydreux", "Peroxyde de sodium"], rep: "Eau oxygénée"},
+            {q: "Quelle famille regroupe les éléments les plus réactifs du tableau ?", opts: ["Métaux de transition", "Gaz nobles", "Halogènes", "Alcalins"], rep: "Halogènes"},
+            {q: "Quel est le point d'ébullition de l'eau à pression normale ?", opts: ["90°C", "95°C", "100°C", "105°C"], rep: "100°C"}
+        ];
+
+        const DOMAINES = [
+            "medecine", "sport", "antiquite", "droit", "science", "politique",
+            "geopolitique", "religion", "informatique", "programation", "histoire",
+            "musique", "cuisine", "litterature", "faune", "flore", "geographie",
+            "genie en herbe", "relation internationale", "maths", "philosophie",
+            "chimie", "un peu de tout"
+        ];
+    // ================================================================
+    //  STORAGE HELPERS (window.storage API persistante)
+    // ================================================================
+    async function dbGet(key) {
+        try { const r = localStorage.getItem('delkaquiz:' + key); return r ? JSON.parse(r) : null; }
+        catch { return null; }
+    }
+    async function dbSet(key, val) {
+        try { localStorage.setItem('delkaquiz:' + key, JSON.stringify(val)); return true; }
+        catch { return false; }
+    }
+
+    // ================================================================
+    //  AUTH
+    // ================================================================
+    let currentUser = null; // { username, passwordHash }
+
+    function simpleHash(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) {
+            h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+        }
+        return h.toString(36);
+    }
+
+    function switchAuthTab(tab) {
+        document.getElementById('formLogin').style.display = tab === 'login' ? '' : 'none';
+        document.getElementById('formRegister').style.display = tab === 'register' ? '' : 'none';
+        document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+        document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+        clearAuthAlert();
+    }
+
+    function showAuthAlert(msg, type='error') {
+        const el = document.getElementById('authAlert');
+        el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+    }
+    function clearAuthAlert() { document.getElementById('authAlert').innerHTML = ''; }
+
+    async function doRegister() {
+        const u = document.getElementById('regUser').value.trim();
+        const p = document.getElementById('regPass').value;
+        const p2 = document.getElementById('regPass2').value;
+        if (!u || u.length < 3) return showAuthAlert('❌ Pseudo trop court (min. 3 caractères)');
+        if (!/^[a-zA-Z0-9_À-ÿ]+$/.test(u)) return showAuthAlert('❌ Pseudo invalide (lettres, chiffres, _)');
+        if (p.length < 4) return showAuthAlert('❌ Mot de passe trop court (min. 4 caractères)');
+        if (p !== p2) return showAuthAlert('❌ Les mots de passe ne correspondent pas');
+        const existing = await dbGet('user:' + u.toLowerCase());
+        if (existing) return showAuthAlert('❌ Ce pseudo est déjà pris');
+        const userData = { username: u, passwordHash: simpleHash(p), createdAt: Date.now() };
+        await dbSet('user:' + u.toLowerCase(), userData);
+        showAuthAlert('✅ Compte créé ! Connexion...', 'success');
+        setTimeout(() => loginAs(userData), 800);
+    }
+
+    async function doLogin() {
+        const u = document.getElementById('loginUser').value.trim();
+        const p = document.getElementById('loginPass').value;
+        if (!u || !p) return showAuthAlert('❌ Remplis tous les champs');
+        const userData = await dbGet('user:' + u.toLowerCase());
+        if (!userData) return showAuthAlert('❌ Compte introuvable');
+        if (userData.passwordHash !== simpleHash(p)) return showAuthAlert('❌ Mot de passe incorrect');
+        loginAs(userData);
+    }
+
+    function playAsGuest() {
+        loginAs({ username: 'Invité', guest: true });
+    }
+    window.playAsGuest = playAsGuest;
+
+    function loginAs(userData) {
+        currentUser = userData;
+        document.getElementById('screenAuth').classList.remove('active');
+        document.getElementById('topbar').style.display = 'flex';
+        // Adapter la topbar selon le mode
+        if (userData.guest) {
+            document.getElementById('avatarInitial').textContent = '👤';
+            document.getElementById('avatarInitial').style.background = 'linear-gradient(135deg, #2a3a4a, #4a5a6a)';
+            document.getElementById('topbarUsername').textContent = 'Invité';
+            document.getElementById('topbarXP').textContent = 'Mode invité · Sans sauvegarde';
+            document.getElementById('topbarActions').innerHTML = `
+                <button class="icon-btn" style="color:var(--gold); border-color:rgba(240,192,64,0.4);" onclick="logout()">✨ Créer un compte</button>
+                <button class="icon-btn" onclick="logout()">🚪 Quitter</button>
+            `;
+        } else {
+            document.getElementById('topbarActions').innerHTML = `
+                <button class="icon-btn" onclick="showScreen('screenProfile')">📊 Profil</button>
+                <button class="icon-btn" onclick="logout()">🚪 Déco</button>
+            `;
+            updateTopbar();
+        }
+        showScreen('screenDomain');
+        buildDomainButtons();
+        selectDomain(DOMAINES[0]);
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('topbar').style.display = 'none';
+        showScreen('screenAuth');
+        switchAuthTab('login');
+    }
+
+    async function updateTopbar() {
+        if (!currentUser) return;
+        document.getElementById('avatarInitial').textContent = currentUser.username[0].toUpperCase();
+        document.getElementById('topbarUsername').textContent = currentUser.username;
+        const history = await getUserHistory();
+        document.getElementById('topbarXP').textContent = `${history.length} partie${history.length > 1 ? 's' : ''} jouée${history.length > 1 ? 's' : ''}`;
+    }
+
+    // ================================================================
+    //  HISTORIQUE & RECORDS
+    // ================================================================
+    async function getUserHistory() {
+        return (await dbGet('history:' + currentUser.username.toLowerCase())) || [];
+    }
+
+    async function saveGameResult(domain, score, total) {
+        const history = await getUserHistory();
+        const entry = { domain, score, total, date: Date.now(), win: score >= 70 };
+        history.unshift(entry);
+        if (history.length > 100) history.splice(100);
+        await dbSet('history:' + currentUser.username.toLowerCase(), history);
+        updateTopbar();
+
+        // Vérifier record
+        const records = await getUserRecords();
+        const prev = records[domain] || 0;
+        if (score > prev) {
+            records[domain] = score;
+            await dbSet('records:' + currentUser.username.toLowerCase(), records);
+            return true; // new record
+        }
+        return false;
+    }
+
+    async function getUserRecords() {
+        return (await dbGet('records:' + currentUser.username.toLowerCase())) || {};
+    }
+
+    // ================================================================
+    //  PROFIL UI
+    // ================================================================
+    async function showProfile() {
+        document.getElementById('profileUsername').textContent = currentUser.username;
+        const history = await getUserHistory();
+        const records = await getUserRecords();
+
+        // Stats
+        const parties = history.length;
+        const avg = parties > 0 ? Math.round(history.reduce((a, e) => a + e.score, 0) / parties) : 0;
+        const best = parties > 0 ? Math.max(...history.map(e => e.score)) : 0;
+        const wins = history.filter(e => e.win).length;
+
+        document.getElementById('statParties').textContent = parties;
+        document.getElementById('statMoyen').textContent = avg;
+        document.getElementById('statMeilleur').textContent = best;
+        document.getElementById('statVictoires').textContent = wins;
+
+        // Historique
+        const hList = document.getElementById('historyList');
+        if (history.length === 0) {
+            hList.innerHTML = '<div class="empty-state"><div class="icon">📭</div>Aucune partie jouée</div>';
+        } else {
+            hList.innerHTML = history.map(e => {
+                const d = new Date(e.date);
+                const dateStr = d.toLocaleDateString('fr-FR', {day:'2-digit', month:'short', year:'2-digit'}) + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+                return `<div class="history-item">
+                    <div>
+                        <div style="font-weight:600; text-transform:capitalize; margin-bottom:2px;">${e.domain}</div>
+                        <div class="date-tag">${dateStr}</div>
+                    </div>
+                    <div class="score-tag ${e.win ? 'win' : 'lose'}">${e.score}/${e.total}</div>
+                </div>`;
+            }).join('');
+        }
+
+        // Records
+        const rGrid = document.getElementById('recordsGrid');
+        const recEntries = Object.entries(records);
+        if (recEntries.length === 0) {
+            rGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon">🏅</div>Aucun record encore</div>';
+        } else {
+            recEntries.sort((a,b) => b[1] - a[1]);
+            rGrid.innerHTML = recEntries.map(([domain, score]) => {
+                const perfect = score === 100;
+                return `<div class="record-card ${perfect ? 'perfect' : ''}">
+                    <div class="rec-domain">${perfect ? '⭐ ' : ''}${domain}</div>
+                    <div class="rec-score">${score}<span style="font-size:1rem; opacity:0.6">/100</span></div>
+                    ${perfect ? '<div style="color:var(--gold); font-size:0.8rem; margin-top:4px;">SCORE PARFAIT 🎯</div>' : ''}
+                </div>`;
+            }).join('');
+        }
+    }
+
+    function switchProfileTab(tab) {
+        document.getElementById('tabHistory').style.display = tab === 'history' ? '' : 'none';
+        document.getElementById('tabRecords').style.display = tab === 'records' ? '' : 'none';
+        document.querySelectorAll('.nav-tab').forEach((t,i) => {
+            t.classList.toggle('active', (i === 0 && tab === 'history') || (i === 1 && tab === 'records'));
+        });
+    }
+
+    // ================================================================
+    //  NAVIGATION ÉCRANS
+    // ================================================================
+    function showScreen(id) {
+        // Bloquer l'accès au profil en mode invité
+        if (id === 'screenProfile' && currentUser && currentUser.guest) {
+            logout(); return;
+        }
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'screenProfile') showProfile();
+    }
+    window.showScreen = showScreen;
+    window.switchAuthTab = switchAuthTab;
+    window.switchProfileTab = switchProfileTab;
+    window.logout = logout;
+    window.doLogin = doLogin;
+    window.doRegister = doRegister;
+
+    // Touche Entrée pour connexion
+    document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+    document.getElementById('regPass2').addEventListener('keydown', e => { if(e.key==='Enter') doRegister(); });
+
+    // ================================================================
+    //  JEU
+    // ================================================================
+    let currentDomain = null, currentQuestions = [], currentIdx = 0;
+    let score = 0, answerLocked = false, mancheActive = false;
+
+    function buildDomainButtons() {
+        const dg = document.getElementById('domainGrid');
+        dg.innerHTML = '';
+        DOMAINES.forEach(dom => {
+            const b = document.createElement('button');
+            b.className = 'domain-btn';
+            b.textContent = dom;
+            b.dataset.domain = dom;
+            b.onclick = () => selectDomain(dom);
+            dg.appendChild(b);
+        });
+    }
+
+    function selectDomain(dom) {
+        currentDomain = dom;
+        document.querySelectorAll('.domain-btn').forEach(b => b.classList.toggle('selected', b.dataset.domain === dom));
+        document.getElementById('domainBadge').innerHTML = `📌 ${dom}`;
+    }
+    window.selectDomain = selectDomain;
+
+    function pickRandom() { selectDomain(DOMAINES[Math.floor(Math.random() * DOMAINES.length)]); }
+    window.pickRandom = pickRandom;
+
+    function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function pickRandomQuestions(domain, n = 10) {
+        let pool = [];
+        if (domain === "un peu de tout") {
+            DOMAINES.forEach(d => { if (d !== "un peu de tout" && QUESTION_BANK[d]) pool = pool.concat(QUESTION_BANK[d]); });
+        } else {
+            pool = [...(QUESTION_BANK[domain] || [])];
+        }
+        return shuffleArray(pool).slice(0, n);
+    }
+
+    function startManche() {
+        if (!currentDomain) { alert("Choisis un domaine !"); return; }
+        currentQuestions = pickRandomQuestions(currentDomain, 10);
+        while (currentQuestions.length < 10) currentQuestions.push({q:"Question ?", opts:["A","B","C","D"], rep:"A"});
+        currentIdx = 0; score = 0; answerLocked = false; mancheActive = true;
+        document.getElementById('domainName').textContent = currentDomain;
+        updateScoreDisplay();
+        showScreen('screenQuiz');
+        loadQuestion(0);
+    }
+    window.startManche = startManche;
+
+    function loadQuestion(index) {
+        answerLocked = false;
+        const q = currentQuestions[index];
+        document.getElementById('questionText').textContent = q.q;
+        const box = document.getElementById('optionsBox');
+        box.innerHTML = '';
+        shuffleArray(q.opts).forEach(opt => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.textContent = opt;
+            div.onclick = () => handleAnswer(opt, q.rep);
+            box.appendChild(div);
+        });
+        document.getElementById('feedbackMsg').innerHTML = '';
+        document.getElementById('nextBtn').disabled = true;
+        document.getElementById('progressQ').textContent = `Q${index+1}/${currentQuestions.length}`;
+        document.getElementById('progressBar').style.width = `${((index+1)/currentQuestions.length)*100}%`;
+    }
+
+    function handleAnswer(selected, correct) {
+        if (answerLocked) return;
+        answerLocked = true;
+        const opts = document.querySelectorAll('.option');
+        const isGood = selected === correct;
+        if (isGood) { score += 10; document.getElementById('feedbackMsg').innerHTML = '✅ <b>+10 pts</b> — Bonne réponse !'; }
+        else document.getElementById('feedbackMsg').innerHTML = `❌ Mauvaise réponse · Bonne réponse : <b>${correct}</b>`;
+        opts.forEach(o => {
+            o.classList.add('disabled');
+            if (o.textContent === correct) o.classList.add('correct');
+            if (o.textContent === selected && !isGood) o.classList.add('wrong');
+        });
+        updateScoreDisplay();
+        document.getElementById('nextBtn').disabled = false;
+        document.getElementById('nextBtn').textContent = (currentIdx === currentQuestions.length-1) ? '🔚 Terminer' : '⏩ Suivant';
+    }
+
+    function nextQuestion() {
+        if (!mancheActive) return;
+        if (currentIdx < currentQuestions.length - 1) {
+            currentIdx++;
+            loadQuestion(currentIdx);
+        } else {
+            finishManche();
+        }
+    }
+    window.nextQuestion = nextQuestion;
+
+    async function finishManche() {
+        mancheActive = false;
+        const total = currentQuestions.length * 10;
+        const win = score >= 70;
+        document.getElementById('endEmoji').textContent = win ? '🥇' : '😵';
+        document.getElementById('endTitle').textContent = win ? 'VICTOIRE !' : 'DÉFAITE';
+        const scoreBig = document.getElementById('endScoreBig');
+        scoreBig.textContent = `${score}/${total}`;
+        scoreBig.className = 'result-score-big ' + (win ? 'win' : 'lose');
+        document.getElementById('endDomain').textContent = `Domaine : ${currentDomain}`;
+
+        const recDiv = document.getElementById('endNewRecord');
+        if (currentUser && currentUser.guest) {
+            // Mode invité : pas de sauvegarde, afficher invitation
+            recDiv.style.display = 'inline-block';
+            recDiv.style.background = 'rgba(0,100,200,0.1)';
+            recDiv.style.borderColor = 'rgba(0,140,255,0.4)';
+            recDiv.style.color = 'var(--accent)';
+            recDiv.innerHTML = '💡 <b>Crée un compte</b> pour sauvegarder tes scores et records !';
+            document.getElementById('btnEndProfile').style.display = 'none';
+            document.getElementById('btnEndCreateAccount').style.display = '';
+        } else {
+            recDiv.style.cssText = '';
+            recDiv.innerHTML = '⭐ NOUVEAU RECORD sur ce domaine !';
+            document.getElementById('btnEndProfile').style.display = '';
+            document.getElementById('btnEndCreateAccount').style.display = 'none';
+            const isNewRecord = await saveGameResult(currentDomain, score, total);
+            recDiv.style.display = isNewRecord ? 'inline-block' : 'none';
+        }
+
+        showScreen('screenEnd');
+    }
+
+    function updateScoreDisplay() { document.getElementById('scoreVal').textContent = `🏆 ${score}`; }
+
+    function quitGame() {
+        mancheActive = false;
+        showScreen('screenDomain');
+    }
+    window.quitGame = quitGame;
+
+    function replayDomain() {
+        if (currentDomain) startManche();
+        else showScreen('screenDomain');
+    }
+    window.replayDomain = replayDomain;
+
+})();
+</script>
+</body>
+</html>
